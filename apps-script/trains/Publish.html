@@ -1,0 +1,583 @@
+
+<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font: 14px/1.45 system-ui, sans-serif;
+      margin: 18px;
+      color: #1b2930;
+    }
+
+    h2 {
+      font-size: 21px;
+      margin: 0 0 8px;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin: 0 0 8px;
+    }
+
+    button {
+      background: #126e73;
+      color: white;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font: 600 14px system-ui;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.5; }
+
+    section {
+      padding: 12px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .error { color: #a22; }
+    .warning { color: #8a5500; }
+    .muted { color: #58656b; }
+    .success { color: #126e73; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    td {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+      vertical-align: top;
+    }
+
+    td:first-child { font-weight: 600; }
+
+    #confirm {
+      display: none;
+      margin-top: 15px;
+    }
+
+    a { color: #126e73; }
+
+    details { margin: 7px 0; }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 7px 0;
+    }
+
+    li {
+      margin: 6px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .change {
+      padding: 7px 0;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .field { font-weight: 600; }
+
+    .old, .new {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .old { color: #8b4444; }
+    .new { color: #126e73; }
+
+    .counts {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .status { margin-top: 12px; }
+
+    .version {
+      margin: 14px 0 4px;
+      padding: 12px;
+      border: 1px solid #cbd8d9;
+      border-radius: 9px;
+      background: #f5f9f9;
+    }
+
+    .version-title {
+      font-size: 12px;
+      color: #58656b;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .version-number {
+      font-size: 19px;
+      font-weight: 700;
+      color: #126e73;
+    }
+
+    .version-detail {
+      font-size: 12px;
+      color: #58656b;
+      margin-top: 3px;
+    }
+
+    .destination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .destination:last-child { border-bottom: 0; }
+
+    .destination-name {
+      font-weight: 700;
+    }
+
+    .destination-detail {
+      color: #58656b;
+      font-size: 12px;
+    }
+
+    .destination-action {
+      text-align: right;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .link-row {
+      margin: 8px 0;
+    }
+
+    .link-row a {
+      overflow-wrap: anywhere;
+    }
+
+    .notice {
+      padding: 10px;
+      margin-top: 12px;
+      border-radius: 8px;
+      background: #fff8e9;
+      color: #805100;
+    }
+
+    .result-card {
+      border: 1px solid #dce5e8;
+      border-radius: 9px;
+      padding: 12px;
+      margin: 10px 0;
+    }
+
+    .result-card p { margin: 5px 0; }
+  </style>
+</head>
+
+<body>
+  <h2>🚆 Publish to bonch.fyi</h2>
+
+  <p class="muted">
+    Compare Google Sheets with both GitHub repositories.
+    One confirmation publishes the same data to test and live.
+  </p>
+
+  <button id="refresh" onclick="preview()">
+    Preview changes
+  </button>
+
+  <div id="result" aria-live="polite"></div>
+
+  <button id="confirm" onclick="publish()">
+    Confirm publish
+  </button>
+
+  <script>
+    let confirmation = '';
+
+    const result = document.getElementById('result');
+    const confirmButton = document.getElementById('confirm');
+    const refreshButton = document.getElementById('refresh');
+
+    function el(tag, text, cls) {
+      const e = document.createElement(tag);
+      if (text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+
+    function link(text, href) {
+      const a = el('a', text);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    }
+
+    function fail(error) {
+      result.replaceChildren(
+        el('p', error.message || String(error), 'error')
+      );
+
+      confirmation = '';
+      confirmButton.style.display = 'none';
+      refreshButton.disabled = false;
+      confirmButton.disabled = false;
+    }
+
+    function versionSection(current, next, mode) {
+      const section = el('div', undefined, 'version');
+
+      section.append(
+        el('div', 'DATA PUBLICATION VERSION', 'version-title')
+      );
+
+      let headline;
+      let detail;
+
+      if (mode === 'unchanged') {
+        headline = 'Data #' + current;
+        detail = 'Both repositories are already current.';
+      } else if (mode === 'recover') {
+        headline = 'Data #' + next;
+        detail =
+          'Complete an interrupted publication. ' +
+          'No new version will be created.';
+      } else if (mode === 'blocked') {
+        headline = 'Publication blocked';
+        detail = 'Resolve the errors below before publishing.';
+      } else {
+        headline = 'Data #' + current + ' → Data #' + next;
+        detail =
+          'Both repositories will receive Data #' + next +
+          ' after confirmation.';
+      }
+
+      section.append(
+        el('div', headline, 'version-number'),
+        el('div', detail, 'version-detail')
+      );
+
+      return section;
+    }
+
+    function destinationSection(destinations) {
+      const section = el('section');
+      section.append(el('h3', 'Publication destinations'));
+
+      (destinations || []).forEach(d => {
+        const row = el('div', undefined, 'destination');
+        const left = el('div');
+        const right = el('div', d.action, 'destination-action');
+
+        left.append(
+          el('div', d.name + ' · Data #' + d.version,
+            'destination-name'),
+          el('div',
+            d.id === 'test'
+              ? 'test.bonch.fyi/trains/'
+              : 'bonch.fyi/trains/',
+            'destination-detail')
+        );
+
+        row.append(left, right);
+        section.append(row);
+      });
+
+      return section;
+    }
+
+    function listSection(title, items, cls, render) {
+      if (!items || !items.length) return;
+
+      const section = el('section');
+      if (cls) section.className = cls;
+
+      const details = el('details');
+      details.open = true;
+      details.append(
+        el('summary', title + ' (' + items.length + ')')
+      );
+
+      const ul = el('ul');
+
+      items.forEach(item => {
+        const li = el('li');
+        if (render) {
+          render(li, item);
+        } else {
+          li.textContent = item;
+        }
+        ul.append(li);
+      });
+
+      details.append(ul);
+      section.append(details);
+      result.append(section);
+    }
+
+    function showMetrics(metrics) {
+      const section = el('section');
+      section.append(el('h3', 'Metric changes'));
+
+      if (!metrics || !metrics.length) {
+        section.append(el('div', 'None', 'muted'));
+      } else {
+        const table = el('table');
+
+        metrics.forEach(m => {
+          const tr = el('tr');
+          tr.append(
+            el('td', m.label),
+            el('td', m.before + ' → ' + m.after)
+          );
+          table.append(tr);
+        });
+
+        section.append(table);
+      }
+
+      result.append(section);
+    }
+
+    function preview() {
+      confirmation = '';
+      confirmButton.style.display = 'none';
+      refreshButton.disabled = true;
+
+      result.replaceChildren(
+        el('p',
+          'Validating spreadsheet and reading both GitHub repositories…',
+          'muted')
+      );
+
+      google.script.run
+        .withSuccessHandler(p => {
+          refreshButton.disabled = false;
+          result.replaceChildren();
+
+          result.append(
+            versionSection(
+              p.currentDataVersion,
+              p.nextDataVersion,
+              p.mode
+            )
+          );
+
+          result.append(
+            destinationSection(p.destinations)
+          );
+
+          const c = p.tripChanges || {
+            added: [],
+            removed: [],
+            edited: []
+          };
+
+          result.append(
+            el('section',
+              'Trips: ' + p.tripCount +
+              ' · New: ' + c.added.length +
+              ' · Deleted: ' + c.removed.length +
+              ' · Edited: ' + c.edited.length,
+              'counts')
+          );
+
+          listSection(
+            'Validation errors', p.errors, 'error'
+          );
+
+          listSection(
+            'Warnings', p.warnings, 'warning'
+          );
+
+          listSection('New trips', c.added);
+
+          listSection(
+            'Deleted trips', c.removed, 'warning'
+          );
+
+          listSection(
+            'Edited trips', c.edited, '',
+            function(li, item) {
+              li.append(
+                el('div', item.trip, 'field')
+              );
+
+              item.changes.forEach(change => {
+                const d = el('div', undefined, 'change');
+
+                d.append(
+                  el('div', change.field, 'field'),
+                  el('div',
+                    'Before: ' + (change.before || '(blank)'),
+                    'old'),
+                  el('div',
+                    'After: ' + (change.after || '(blank)'),
+                    'new')
+                );
+
+                li.append(d);
+              });
+            }
+          );
+
+          showMetrics(p.changedMetrics);
+
+          if (p.mode === 'recover') {
+            result.append(
+              el('div',
+                'Recovery mode: only the destination missing ' +
+                'the newer snapshot will be updated.',
+                'notice')
+            );
+          }
+
+          if (p.unchanged) {
+            result.append(
+              el('p',
+                'Both snapshots are already up to date.',
+                'muted')
+            );
+          } else if (p.errors && p.errors.length) {
+            result.append(
+              el('p',
+                'Publishing is disabled until validation ' +
+                'errors are resolved.',
+                'error')
+            );
+          } else if (p.mode !== 'blocked') {
+            confirmation = p.confirmation;
+            confirmButton.textContent =
+              p.mode === 'recover'
+                ? 'Complete synchronization · Data #' +
+                  p.nextDataVersion
+                : 'Confirm publish to both · Data #' +
+                  p.nextDataVersion;
+            confirmButton.style.display = 'inline-block';
+          }
+        })
+        .withFailureHandler(fail)
+        .getPublishPreview();
+    }
+
+    function showPublishResult(r) {
+      confirmation = '';
+      confirmButton.style.display = 'none';
+      confirmButton.disabled = false;
+      refreshButton.disabled = false;
+      result.replaceChildren();
+
+      const section = el('div', undefined, 'version');
+      section.append(
+        el('div',
+          r.status === 'partial'
+            ? 'PARTIAL PUBLICATION'
+            : 'CURRENT DATA VERSION',
+          'version-title'),
+        el('div',
+          'Data #' + r.dataVersion,
+          'version-number')
+      );
+      result.append(section);
+
+      result.append(
+        el('p', r.message,
+          r.status === 'partial' ? 'warning' : 'status')
+      );
+
+      (r.destinations || []).forEach(d => {
+        const card = el('div', undefined, 'result-card');
+
+        let statusText;
+        let statusClass;
+
+        if (d.status === 'committed') {
+          statusText = 'Committed successfully';
+          statusClass = 'success';
+        } else if (d.status === 'already-current' ||
+                   d.status === 'unchanged') {
+          statusText = 'Already up to date';
+          statusClass = 'success';
+        } else {
+          statusText = 'Failed: ' +
+            (d.error || 'Unknown error');
+          statusClass = 'error';
+        }
+
+        card.append(
+          el('h3', d.name),
+          el('p', statusText, statusClass)
+        );
+
+        if (d.commitUrl) {
+          const row = el('div', undefined, 'link-row');
+          row.append(link('View GitHub commit', d.commitUrl));
+          card.append(row);
+        }
+
+        result.append(card);
+      });
+
+      if (r.status === 'partial') {
+        const retry = el('button', 'Preview recovery');
+        retry.addEventListener('click', preview);
+        result.append(retry);
+      } else {
+        result.append(
+          el('p',
+            'GitHub Pages deployment is separate from the ' +
+            'GitHub commit. After deployment, check both ' +
+            'website footers for Data #' + r.dataVersion + '.',
+            'muted')
+        );
+
+        const links = el('div', undefined, 'link-row');
+        links.append(
+          link('Test website', 'https://test.bonch.fyi/trains/'),
+          document.createTextNode(' · '),
+          link('Live website', 'https://bonch.fyi/trains/')
+        );
+        result.append(links);
+      }
+    }
+
+    function publish() {
+      if (!confirmation) {
+        fail(new Error(
+          'No valid preview. Refresh before publishing.'
+        ));
+        return;
+      }
+
+      confirmButton.disabled = true;
+      refreshButton.disabled = true;
+
+      result.append(
+        el('p',
+          'Publishing to test and live GitHub repositories…',
+          'muted')
+      );
+
+      google.script.run
+        .withSuccessHandler(showPublishResult)
+        .withFailureHandler(fail)
+        .publishSnapshot(confirmation);
+    }
+
+    preview();
+  </script>
+</body>
+</html>
