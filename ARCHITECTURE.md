@@ -65,3 +65,8 @@ Do not include secrets or private records in this public repository.
 - Next: browser regression test TEST, then retire external bonch-dev Worker, bonch-dev-db D1 and Clerk application after confirming no other usage. Owner waived D1 backup. Preserve analytics and DNS. Native map iframe fallback remains a separate task.
 
 - Owner confirmed all five post-cleanup regression checks passed (homepage, Amtrak, World Conquest, Running the Union, publisher preview). Authorized external infrastructure retirement. Worker/D1/Clerk deletion remains pending dashboard confirmation; retain analytics and DNS.
+
+### External retirement checkpoint (2026-12-17)
+- Owner confirmed Cloudflare Worker bonch-dev and D1 bonch-dev-db deleted. D1 backup explicitly waived because notes are preserved in Sheets.
+- Clerk bonch.fyi development application retained dormant by owner preference; screenshot shows one test user and no apparent production instance. No known active website dependency. Billing and other external usage not independently verified. Do not delete Clerk account/application unless requested.
+- Final post-infrastructure regression check pending. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback retirement remains separate.
