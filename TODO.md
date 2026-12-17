@@ -8,8 +8,8 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 
 ## Eventually
 
-- [ ] **Amtrak trip notes and website-based editing** — development only; actual private notes must remain outside public repositories and deployments.
-- [ ] **Technical documentation** — website, hosting, DNS and deployment workflow. Shelved.
+- [ ] **Retire experimental private Amtrak notes backend** — owner chose separate public/private notes in Google Sheets instead of private website editing. Back up and reconcile D1 notes, audit dependencies and verify publishing privacy before approved removal of Worker, D1 and unused Clerk components.
+- [ ] **Technical documentation and architecture cleanup** — in progress; see ARCHITECTURE.md.
 - [ ] **Amtrak network database refresh** — as needed when routes change.
 
 ## Completed
