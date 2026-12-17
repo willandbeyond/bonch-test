@@ -48,3 +48,9 @@ Do not include secrets or private records in this public repository.
 - Owner confirms public/private notes are separated in Google Sheets and private notes are intentionally excluded from the website; this workflow meets current needs. Verify publisher exclusion and client dependencies before cleanup.
 - D1 read-only aggregate query returned 44 records, all nonempty, with identical earliest/latest update timestamps (2026-10-24T12:26:15.300Z), consistent with a bulk import but not proof of equality with current Sheets data.
 - Target: retain Sheets as notes source of truth; retire experimental Worker/D1/Clerk stack after private backup, reconciliation, dependency audit and explicit cleanup approval. No private note contents in GitHub. No runtime changes yet.
+
+## Trains Apps Script source (2026-12-17)
+- Versioned owner-supplied Code.gs at apps-script/trains/Code.gs in TEST only. Reference copy, not automatically deployed. Keep synchronized after confirmed manual changes; Map.html and Publish.html still needed. Script properties GITHUB_TOKEN and PUBLISHER_EMAIL stay outside GitHub.
+- Publisher explicitly selects public Notes by exact header and constructs an allowlisted trip payload; private notes and PDF/source fields excluded. Full rows are read server-side. Deployed version and historical output not independently verified. Public map endpoint returns segment geometry and ride stats, not notes.
+- Publisher validates segment IDs, mileage, coverage and dashboard counts, previews changes and commits versioned snapshot-data.js to TEST then LIVE with partial-failure recovery. Explicit user publication is separate from website code promotion.
+- Owner confirmed all 44 D1 notes already exist in Sheets and explicitly waived backup. Initial active-page dependency checks found no Clerk/private API references; legacy pages and smoke workflow still depend on them. Finish inbound dependency audit before removal.
