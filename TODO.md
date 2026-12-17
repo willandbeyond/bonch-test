@@ -24,3 +24,7 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 ## Scope
 
 Initialized 2026-12-13 from the recovered chat #3 roadmap supplied by Will. Other historical website ideas may be missing; add them as recovered. Completed statuses reflect that supplied roadmap, not an independent audit.
+
+## 2026-12-17 cleanup checkpoint
+- Removed 12 obsolete TEST files: src/worker.js, wrangler.toml, db/schema.sql, docs/security-setup.md, .github/workflows/security-smoke.yml, import-notes.html, legacy-dashboard.html, services.html, legacy-map.html, map.html, snapshot.html, versions.html. Owner explicitly approved retiring version history. GitHub tree verified; LIVE and Apps Script untouched.
+- Next: browser regression test TEST, then retire external bonch-dev Worker, bonch-dev-db D1 and Clerk application after confirming no other usage. Owner waived D1 backup. Preserve analytics and DNS. Native map iframe fallback remains a separate task.
