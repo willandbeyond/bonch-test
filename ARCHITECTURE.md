@@ -35,3 +35,7 @@ Status: initial read-only inventory, 2026-12-17. This describes committed config
 - Amtrak geometry accuracy audit pending.
 
 Do not include secrets or private records in this public repository. 
+
+## Cloudflare Worker dashboard review (2026-12-17)
+- Owner screenshots show one application, bonch-dev, last manually deployed with Wrangler about one month earlier; zero invocations, CPU time and errors in the displayed last 24 hours. Logs and traces disabled; one D1 binding, no Worker or queue dependencies shown. workers.dev endpoint disabled; account-wide Cloudflare Access disabled. Dashboard still lists test.bonch.fyi and two domain entries; exact route status and reachability remain unverified.
+- Candidate for retirement only after checking routes, client dependencies, D1 contents and backups, and deciding whether private notes functionality is still wanted. No deletion or configuration changes authorized.
