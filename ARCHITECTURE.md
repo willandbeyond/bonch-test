@@ -39,3 +39,7 @@ Do not include secrets or private records in this public repository.
 ## Cloudflare Worker dashboard review (2026-12-17)
 - Owner screenshots show one application, bonch-dev, last manually deployed with Wrangler about one month earlier; zero invocations, CPU time and errors in the displayed last 24 hours. Logs and traces disabled; one D1 binding, no Worker or queue dependencies shown. workers.dev endpoint disabled; account-wide Cloudflare Access disabled. Dashboard still lists test.bonch.fyi and two domain entries; exact route status and reachability remain unverified.
 - Candidate for retirement only after checking routes, client dependencies, D1 contents and backups, and deciding whether private notes functionality is still wanted. No deletion or configuration changes authorized.
+
+## Worker routes and D1 inventory (2026-12-17)
+- Dashboard lists custom domain test.bonch.fyi and route test.bonch.fyi/api/*; workers.dev endpoint disabled. Actual reachability unverified; Porkbun DNS points to GitHub Pages.
+- One D1 database, bonch-dev-db, with one table and 24.58 kB storage; zero queries, rows read and rows written in displayed last 24 hours. Storage size and inactivity do not establish whether notes exist. Next: read-only count of trip_notes rows, then private backup and source comparison if populated. Preserve database and Worker until dependencies and future feature requirements are resolved.
