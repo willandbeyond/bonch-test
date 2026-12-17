@@ -70,3 +70,5 @@ Do not include secrets or private records in this public repository.
 - Owner confirmed Cloudflare Worker bonch-dev and D1 bonch-dev-db deleted. D1 backup explicitly waived because notes are preserved in Sheets.
 - Clerk bonch.fyi development application retained dormant by owner preference; screenshot shows one test user and no apparent production instance. No known active website dependency. Billing and other external usage not independently verified. Do not delete Clerk account/application unless requested.
 - Final post-infrastructure regression check pending. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback retirement remains separate.
+
+- Post-infrastructure retirement: owner confirmed TEST and LIVE homepages and Amtrak pages work. Other pages and publisher passed earlier pre-retirement checks. Core backend retirement complete; iframe fallback cleanup next.
