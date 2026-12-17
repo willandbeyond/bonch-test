@@ -72,3 +72,5 @@ Do not include secrets or private records in this public repository.
 - Final post-infrastructure regression check pending. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback retirement remains separate.
 
 - Post-infrastructure retirement: owner confirmed TEST and LIVE homepages and Amtrak pages work. Other pages and publisher passed earlier pre-retirement checks. Core backend retirement complete; iframe fallback cleanup next.
+
+- TEST trains/index.html now replaces the legacy iframe fallback with an accessible error message and Retry map button (reloads page). Existing native rendering and coverage validation unchanged. Read-back verified; browser normal/error-path testing pending. LIVE and Apps Script unchanged until explicit promotion.
