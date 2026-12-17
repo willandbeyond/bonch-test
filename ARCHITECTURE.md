@@ -43,3 +43,8 @@ Do not include secrets or private records in this public repository.
 ## Worker routes and D1 inventory (2026-12-17)
 - Dashboard lists custom domain test.bonch.fyi and route test.bonch.fyi/api/*; workers.dev endpoint disabled. Actual reachability unverified; Porkbun DNS points to GitHub Pages.
 - One D1 database, bonch-dev-db, with one table and 24.58 kB storage; zero queries, rows read and rows written in displayed last 24 hours. Storage size and inactivity do not establish whether notes exist. Next: read-only count of trip_notes rows, then private backup and source comparison if populated. Preserve database and Worker until dependencies and future feature requirements are resolved.
+
+## Private notes architecture decision (2026-12-17)
+- Owner confirms public/private notes are separated in Google Sheets and private notes are intentionally excluded from the website; this workflow meets current needs. Verify publisher exclusion and client dependencies before cleanup.
+- D1 read-only aggregate query returned 44 records, all nonempty, with identical earliest/latest update timestamps (2026-10-24T12:26:15.300Z), consistent with a bulk import but not proof of equality with current Sheets data.
+- Target: retain Sheets as notes source of truth; retire experimental Worker/D1/Clerk stack after private backup, reconciliation, dependency audit and explicit cleanup approval. No private note contents in GitHub. No runtime changes yet.
