@@ -5,7 +5,7 @@ Status: initial read-only inventory, 2026-12-17. This describes committed config
 ## Repositories and hosting
 - TEST: willandbeyond/bonch-test, public, main, CNAME test.bonch.fyi.
 - LIVE: willandbeyond/bonch-fyi, public, main, CNAME bonch.fyi.
-- Both are static HTML/JS/data sites. Existing TEST security documentation identifies GitHub Pages as hosting; verify actual Pages settings for both repositories.
+- Both are static HTML/JS/data sites. GitHub Pages settings verified from owner screenshots 2026-12-17: both deploy from main / (root), using the standard Pages build and deployment workflow; both custom domains show successful DNS checks, live status and Enforce HTTPS enabled. Keep these settings. Repository-root publishing means development files and documentation must be treated as potentially public.
 - Domain registration and DNS are managed in Porkbun (dashboard screenshots reviewed 2026-12-17). Porkbun labels DNS as powered by Cloudflare; the separate Cloudflare account Domains screen is empty. Authoritative nameserver delegation has not been independently checked.
 - Porkbun DNS: apex A records 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; test and www CNAME to willandbeyond.github.io; all TTL 600 seconds. Keep these records. No direct Cloudflare proxy or zone routing is evidenced.
 - Cloudflare analytics beacon is present in LIVE homepage and trains page. Verify analytics coverage and actual reporting in dashboards.
@@ -20,14 +20,14 @@ Status: initial read-only inventory, 2026-12-17. This describes committed config
 - TEST legacy candidates: legacy-dashboard.html, legacy-map.html, map.html, services.html, snapshot.html, trains/native-map.html, versions.html, release-metadata.js, train image assets, connection test text. Names alone do not prove disuse. Release metadata fetches GitHub comparison at runtime. Audit inbound links, redirects, data and dependencies before removal.
 
 ## Review sequence
-1. Porkbun registrar and DNS inventory reviewed; verify nameserver delegation, GitHub Pages source, HTTPS and deployment settings, analytics.
+1. Porkbun registrar and DNS inventory reviewed; Pages source, deployment settings and HTTPS enforcement verified; verify nameserver delegation, actual redirects and analytics.
 2. Inventory Worker, D1, Clerk and Apps Script deployments and private data boundaries.
 3. Trace each feature's source of truth, publish pipeline, runtime dependencies and fallback.
 4. Agree target architecture and classify keep/simplify/consolidate/retire.
 5. Make small reversible TEST changes with regression checks; promote only on explicit request.
 
 ## Open questions
-- Authoritative nameserver delegation, Pages hosting settings, certificate and redirect behavior.
+- Authoritative nameserver delegation and actual HTTP/www redirect behavior; Pages HTTPS enforcement verified.
 - Which Worker routes and deployments are active, whether private notes exist, and whether Clerk is still needed.
 - Exact Sheets and Apps Script ownership, deployment versions, and TEST/LIVE data isolation.
 - Which legacy files remain reachable or depended upon.
