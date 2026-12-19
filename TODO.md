@@ -4,8 +4,6 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 
 ## Next
 
-- [ ] **Finish Apps Script map retirement** — TEST/LIVE websites and Sheets desktop preview verified; Map.html removed from TEST and Apps Script. Retain the one active web app (Optimizing, v28) for the required mobile publisher at /exec?page=publish. Verify authenticated mobile preview and bare URL map-moved notice; update the existing deployment only if needed.
-
 - [ ] **Map-based travel editor** — update travel records directly through the website.
 
 ## Eventually
@@ -14,6 +12,8 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 - [ ] **Amtrak network database refresh** — as needed when routes change.
 
 ## Completed
+
+- [x] Apps Script legacy map retirement — native maps verified in TEST and LIVE; removed iframe fallback, legacy map endpoint and Map.html. Simplified Code.gs saved and verified through desktop and required mobile publisher previews. Existing active deployment v28 retained; bare /exec map-moved notice verified.
 
 - [x] Retire experimental private Amtrak notes backend — Worker and D1 removed, owner confirmed notes preserved in Sheets and waived backup; Clerk dormant by choice; regression checks passed.
 
@@ -35,4 +35,4 @@ Initialized 2026-12-13 from the recovered chat #3 roadmap supplied by Will. Othe
 ### External retirement checkpoint (2026-12-17)
 - Owner confirmed Cloudflare Worker bonch-dev and D1 bonch-dev-db deleted. D1 backup explicitly waived because notes are preserved in Sheets.
 - Clerk bonch.fyi development application retained dormant by owner preference; screenshot shows one test user and no apparent production instance. No known active website dependency. Billing and other external usage not independently verified. Do not delete Clerk account/application unless requested.
-- Owner confirmed TEST and LIVE homepages and Amtrak work after retirement. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback has since been removed on both sites and owner-verified; see next steps above.
+- Owner confirmed TEST and LIVE homepages and Amtrak work after retirement. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback and Apps Script legacy map retirement are complete; required mobile publisher retained.
