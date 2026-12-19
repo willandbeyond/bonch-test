@@ -4,7 +4,7 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 
 ## Next
 
-- [ ] **Finish Apps Script map retirement** — website iframe fallback removed and owner-verified in TEST and LIVE; simplified Code.gs committed as reference, awaiting Apps Script replacement and publisher preview; then remove Map.html and retire/update old web deployment.
+- [ ] **Finish Apps Script map retirement** — TEST/LIVE websites and simplified Code.gs publisher preview owner-verified; Map.html removed from TEST repository. Owner to delete Map.html in Apps Script and archive/update legacy web deployment, then recheck preview.
 
 - [ ] **Map-based travel editor** — update travel records directly through the website.
 
