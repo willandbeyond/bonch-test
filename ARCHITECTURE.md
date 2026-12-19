@@ -1,94 +1,98 @@
 # bonch.fyi — Architecture
 
-Status: updated 2026-12-19. Current components below; dated checkpoints preserve historical decisions. Committed configuration is not proof of deployment.
+Current consolidated inventory, 2026-12-19. GitHub is authoritative for committed code and data; deployed behavior is separately verified. Older investigation checkpoints are preserved in Git history.
 
-## Repositories and hosting
-- TEST: willandbeyond/bonch-test, public, main, CNAME test.bonch.fyi.
-- LIVE: willandbeyond/bonch-fyi, public, main, CNAME bonch.fyi.
-- Both are static HTML/JS/data sites. GitHub Pages settings verified from owner screenshots 2026-12-17: both deploy from main / (root), using the standard Pages build and deployment workflow; both custom domains show successful DNS checks, live status and Enforce HTTPS enabled. Keep these settings. Repository-root publishing means development files and documentation must be treated as potentially public.
-- Domain registration and DNS are managed in Porkbun (dashboard screenshots reviewed 2026-12-17). Porkbun labels DNS as powered by Cloudflare; the separate Cloudflare account Domains screen is empty. Authoritative nameserver delegation has not been independently checked.
-- Porkbun DNS: apex A records 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; test and www CNAME to willandbeyond.github.io; all TTL 600 seconds. Keep these records. No direct Cloudflare proxy or zone routing is evidenced.
-- Cloudflare analytics beacon is present in LIVE homepage and trains page. Verify analytics coverage and actual reporting in dashboards.
-- TEST and LIVE are not identical trees; use selective promotion, not blind synchronization. LIVE also contains counttherice pages absent from TEST. Keep project documentation in TEST.
+## Hosting, DNS and environments
 
-## Components
-- Amtrak: trains/index.html, snapshot-data.js, train-map-data.json; native maps use OpenFreeMap, Leaflet and MapLibre. Both sites no longer invoke Apps Script at runtime; authenticated Sheets publisher produces snapshots.
-- Travel: travel/index.html and travel/travel-data.json; external geographic boundaries and OpenFreeMap/Leaflet/MapLibre. Audit editor and source data.
-- Running the Union: union/index.html, animation, routes.geojson, Puerto Rico GeoJSON, flags, GPX import/classification scripts, boundary stones and guide.
-- TEST GitHub Actions: flag cache, Delaware classification, remaining route classification, GPX import; security smoke retired.
-- Retired private notes experiment: Worker, D1 and related TEST files removed. Private notes remain in Sheets; Clerk retained dormant, per owner.
-- Remaining TEST legacy candidates: trains/native-map.html, release-metadata.js, train image assets, connection test text. Names alone do not prove disuse; audit dependencies before removal.
+- TEST: `willandbeyond/bonch-test`, public main branch, GitHub Pages root, `test.bonch.fyi`.
+- LIVE: `willandbeyond/bonch-fyi`, public main branch, GitHub Pages root, `bonch.fyi`.
+- Owner screenshots (2026-12-17) confirmed Pages deployment from main / root, successful custom domain checks and Enforce HTTPS enabled on both.
+- Porkbun manages registration and DNS. Owner dashboard showed four apex A records 185.199.108.153–185.199.111.153; test and www CNAME to willandbeyond.github.io; TTL 600 seconds. Keep. Porkbun labels its DNS as powered by Cloudflare, independent of the retired standalone Cloudflare application.
+- Browser verification 2026-12-19: http://bonch.fyi/ and https://www.bonch.fyi/ both resolved to the HTTPS apex homepage; both sitemap pages rendered and matched the committed inventory. Authoritative nameserver delegation not independently verified.
+- Static HTML/JS/JSON/GeoJSON, no web build step beyond GitHub Pages. Everything committed to either public repository must be treated as publicly accessible, including docs, admin source templates, logs and unlisted pages. Never commit credentials or private travel notes.
+- TEST and LIVE are not interchangeable trees: LIVE has Count the Rice; TEST has documentation, workflows and Apps Script reference source. Selectively promote approved files; never blindly synchronize repositories.
 
-## Review sequence
-1. Porkbun registrar and DNS inventory reviewed; Pages source, deployment settings and HTTPS enforcement verified; verify nameserver delegation, actual redirects and analytics.
-2. Inventory Worker, D1, Clerk and Apps Script deployments and private data boundaries.
-3. Trace each feature's source of truth, publish pipeline, runtime dependencies and fallback.
-4. Agree target architecture and classify keep/simplify/consolidate/retire.
-5. Make small reversible TEST changes with regression checks; promote only on explicit request.
+## Sitemap (public and unlisted pages)
 
-## Open questions
-- Authoritative nameserver delegation and actual HTTP/www redirect behavior; Pages HTTPS enforcement verified.
-- Which Worker routes and deployments are active, whether private notes exist, and whether Clerk is still needed.
-- Exact Sheets and Apps Script ownership, deployment versions, and TEST/LIVE data isolation.
-- Which legacy files remain reachable or depended upon.
-- Rollback procedure and deployment verification.
-- Amtrak geometry accuracy audit pending.
+Website copy: `/sitemap/` in TEST and LIVE. This inventory describes normal navigation, not an access-control policy. Unlisted pages are accessible to anyone with the URL. The sitemap itself is unlisted and requests no search indexing. Do not link it from the landing page. Keep this table and both `sitemap/index.html` copies synchronized whenever an intended website page is added, removed, renamed, or reclassified.
 
-Do not include secrets or private records in this public repository. 
+| Page | Path | Visibility | Parent | Environment |
+|---|---|---|---|---|
+| Home | `/` | Public | — | TEST + LIVE |
+| Amtrak Completion | `/trains/` | Public | `/` | TEST + LIVE |
+| Running the Union | `/union/` | Public | `/` | TEST + LIVE |
+| Route animation | `/union/animate/` | Public | `/union/` | TEST + LIVE |
+| Routes + Boundary Stones | `/union/stones/` | Public | `/union/` | TEST + LIVE |
+| World Conquest | `/travel/` | Public | `/` | TEST + LIVE |
+| Personal boundary stone guide | `/union/stones/guide/` | Unlisted | `/union/stones/` | TEST + LIVE |
+| Count the Rice | `/counttherice/` | Unlisted | — | LIVE only |
+| Soundboard | `/counttherice/soundboard/` | Unlisted | `/counttherice/` | LIVE only |
+| Sitemap | `/sitemap/` | Unlisted | — | TEST + LIVE |
 
-## Cloudflare Worker dashboard review (2026-12-17)
-- Owner screenshots show one application, bonch-dev, last manually deployed with Wrangler about one month earlier; zero invocations, CPU time and errors in the displayed last 24 hours. Logs and traces disabled; one D1 binding, no Worker or queue dependencies shown. workers.dev endpoint disabled; account-wide Cloudflare Access disabled. Dashboard still lists test.bonch.fyi and two domain entries; exact route status and reachability remain unverified.
-- Candidate for retirement only after checking routes, client dependencies, D1 contents and backups, and deciding whether private notes functionality is still wanted. No deletion or configuration changes authorized.
+The personal boundary stone guide is intentionally discreet: the public stones page links it through the inconspicuous word "guide," so it is classified as unlisted rather than featured navigation. Count the Rice and its soundboard are LIVE-only; the TEST sitemap links those entries to LIVE explicitly.
 
-## Worker routes and D1 inventory (2026-12-17)
-- Dashboard lists custom domain test.bonch.fyi and route test.bonch.fyi/api/*; workers.dev endpoint disabled. Actual reachability unverified; Porkbun DNS points to GitHub Pages.
-- One D1 database, bonch-dev-db, with one table and 24.58 kB storage; zero queries, rows read and rows written in displayed last 24 hours. Storage size and inactivity do not establish whether notes exist. Next: read-only count of trip_notes rows, then private backup and source comparison if populated. Preserve database and Worker until dependencies and future feature requirements are resolved.
+TEST-only development inventory (not intended website pages, excluded from the public-facing sitemap): `apps-script/trains/Publish.html` (Apps Script HTML source, not a standalone public publisher). The obsolete `trains/native-map.html` preview was removed. Authenticated Apps Script mobile publisher is a separate service and its administrative URL must not appear on the sitemap. Data files, images, scripts, and documentation are not website pages.
 
-## Private notes architecture decision (2026-12-17)
-- Owner confirms public/private notes are separated in Google Sheets and private notes are intentionally excluded from the website; this workflow meets current needs. Verify publisher exclusion and client dependencies before cleanup.
-- D1 read-only aggregate query returned 44 records, all nonempty, with identical earliest/latest update timestamps (2026-10-24T12:26:15.300Z), consistent with a bulk import but not proof of equality with current Sheets data.
-- Target: retain Sheets as notes source of truth; retire experimental Worker/D1/Clerk stack after private backup, reconciliation, dependency audit and explicit cleanup approval. No private note contents in GitHub. No runtime changes yet.
+## Data and update workflows
 
-## Trains Apps Script source (2026-12-17)
-- Versioned owner-supplied Code.gs at apps-script/trains/Code.gs in TEST only. Reference copy, not automatically deployed. Keep synchronized after confirmed manual changes; Map.html and Publish.html still needed. Script properties GITHUB_TOKEN and PUBLISHER_EMAIL stay outside GitHub.
-- Publisher explicitly selects public Notes by exact header and constructs an allowlisted trip payload; private notes and PDF/source fields excluded. Full rows are read server-side. Deployed version and historical output not independently verified. Public map endpoint returns segment geometry and ride stats, not notes.
-- Publisher validates segment IDs, mileage, coverage and dashboard counts, previews changes and commits versioned snapshot-data.js to TEST then LIVE with partial-failure recovery. Explicit user publication is separate from website code promotion.
-- Owner confirmed all 44 D1 notes already exist in Sheets and explicitly waived backup. Initial active-page dependency checks found no Clerk/private API references; legacy pages and smoke workflow still depend on them. Finish inbound dependency audit before removal.
+| Feature | Committed source for website | Update workflow |
+|---|---|---|
+| Homepage | `index.html` | Maintain project navigation, descriptions, contact controls. Add/remove intended pages in sitemap concurrently. |
+| Amtrak | `snapshot-data.js`, `train-map-data.json`, `trains/index.html` | Trains Sheets is the authoritative trip-data source. Authorized desktop menu or mobile web app previews and publishes the same versioned snapshot to TEST then LIVE. Network geometry is separate; refresh deliberately when routes change. |
+| World Conquest | `travel/travel-data.json`, `travel/index.html` | Update the JSON records in TEST, verify regions/activity coloring and lists, then selectively promote the same data to LIVE. Current page is read-only; no map-based persistent editing/save code found. Any external travel spreadsheet source/workflow not independently verified. |
+| Running the Union | `union/index.html` (inline states array), `union/routes.geojson`, `union/puerto-rico.geojson`, `union/flags/` | Website completion dates, route/Strava/Spotify links and run metadata are embedded in HTML; owner provides spreadsheet updates. Route geometry is separate GPX-derived GeoJSON; update only affected feature(s), preserve route numbers and classifications, validate before promotion. |
+| Route animation | `union/animate/index.html`, shared `union/routes.geojson` | Reuses route geometry; no separate route database. Verify playback after any geometry changes. |
+| Boundary stone map + personal guide | `union/stones/index.html`, `union/stones/guide/index.html`, shared `union/routes.geojson` plus external pinned stone-coordinate dataset | Map merges route data and boundary-stone coordinates. Personal guide has inline visit/photo/activity metadata; edit only intended entries and preserve discreet navigation. |
+| Count the Rice + soundboard | LIVE-only `counttherice/index.html`, `counttherice/soundboard/index.html`, local texture/audio assets | Maintain LIVE-only pages separately. Do not copy them to TEST or remove without instruction. |
+| Sitemap | `sitemap/index.html` + this sitemap table | Keep both website copies identical and the documentation table aligned. LIVE-only entries use full LIVE URLs; other links stay on the current environment. |
 
-## Complete Trains Apps Script reference and map fallback (2026-12-17)
-- Owner supplied Map.html and Publish.html; both committed and read-back verified under apps-script/trains/ alongside Code.gs. Reference only, not automatic Apps Script deployment. No credentials found in supplied HTML.
-- Both current TEST and LIVE trains/index.html retain a native-map failure fallback creating an iframe pointing at the Apps Script web app. Map.html calls getMapData(); Code.gs default doGet serves Map, and snapshotSource_ also calls getMapData() if station names are empty. Publish.html independently calls getPublishPreview and publishSnapshot.
-- Map retirement is a separate cleanup candidate: first replace website iframe fallback with explicit error/retry behavior in TEST, verify native map and publisher, remove internal getMapData dependency or preserve equivalent behavior, then promote and retire legacy Apps Script map only after owner approval. No runtime changes made.
+### Current data parity (2026-12-19 repository audit)
 
-## 2026-12-17 cleanup checkpoint
-- Removed 12 obsolete TEST files: src/worker.js, wrangler.toml, db/schema.sql, docs/security-setup.md, .github/workflows/security-smoke.yml, import-notes.html, legacy-dashboard.html, services.html, legacy-map.html, map.html, snapshot.html, versions.html. Owner explicitly approved retiring version history. GitHub tree verified; LIVE and Apps Script untouched.
-- Next: browser regression test TEST, then retire external bonch-dev Worker, bonch-dev-db D1 and Clerk application after confirming no other usage. Owner waived D1 backup. Preserve analytics and DNS. Native map iframe fallback remains a separate task.
+All six corresponding blobs match across TEST and LIVE: `snapshot-data.js`, `train-map-data.json`, `travel/travel-data.json`, `union/routes.geojson`, `union/puerto-rico.geojson`, and `union/flags/sources.json`. Snapshot v7 contains 48 trips, all with segment IDs. Union GeoJSON contains 50 distinct state route numbers, all LineStrings with named-road edge arrays matching geometry lengths. Travel JSON includes countries, US states, Canadian provinces, Indian states and UK constituent countries; activity-specific US state fields include running, biking and race metadata. This is a structural audit, not independent verification of actual travel or geometry accuracy.
 
-- Owner confirmed all five post-cleanup regression checks passed (homepage, Amtrak, World Conquest, Running the Union, publisher preview). Authorized external infrastructure retirement. Worker/D1/Clerk deletion remains pending dashboard confirmation; retain analytics and DNS.
+### Amtrak publisher and privacy
 
-### External retirement checkpoint (2026-12-17)
-- Owner confirmed Cloudflare Worker bonch-dev and D1 bonch-dev-db deleted. D1 backup explicitly waived because notes are preserved in Sheets.
-- Clerk bonch.fyi development application retained dormant by owner preference; screenshot shows one test user and no apparent production instance. No known active website dependency. Billing and other external usage not independently verified. Do not delete Clerk account/application unless requested.
-- Final post-infrastructure regression check pending. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback retirement remains separate.
+- Active Apps Script Train Map project contains only `Code.gs` and `Publish.html`; reference copies in TEST at `apps-script/trains/`. GitHub copies do not auto-deploy; owner saves Apps Script replacements manually.
+- Publisher authorization uses Google active user checked against PUBLISHER_EMAIL; GITHUB_TOKEN and PUBLISHER_EMAIL are Script Properties only. Public Notes explicitly selected by exact column name, private notes and PDF/source excluded from output. Full spreadsheet rows are read server-side.
+- Publisher validates mileage, segment IDs, coverage, dashboard counts and station names; compares both existing snapshots; requires fresh matching preview confirmation and uses a lock. Writes TEST then LIVE and supports partial-failure synchronization. Do not independently edit snapshot contents or manufacture data versions to repair a split.
+- Preserve the active deployment (Optimizing, v28, 2026-12-19 9:22 AM) and existing authenticated mobile bookmark ending in `/exec?page=publish` because mobile Sheets lacks the desktop custom menu. Update the same deployment when necessary so the bookmark remains valid; preserve authorization settings. Full admin URL intentionally omitted from public docs.
+- Both native maps now render locally from static data with explicit error/retry behavior, no Apps Script iframe or legacy endpoint. Bare active web-app URL displays map-moved notice. Owner verified desktop preview, mobile preview, old URL notice and normal native maps; actual new data publication after cleanup and native map error path not exercised.
+- Retired Worker bonch-dev and D1 bonch-dev-db; owner confirmed all 44 D1 notes were already in Sheets and waived backup. Clerk application remains dormant by owner choice; do not delete it without request. Keep Cloudflare Web Analytics and DNS.
 
-- Post-infrastructure retirement: owner confirmed TEST and LIVE homepages and Amtrak pages work. Other pages and publisher passed earlier pre-retirement checks. Core backend retirement complete; iframe fallback cleanup next.
+## Runtime dependencies
 
-- TEST trains/index.html now replaces the legacy iframe fallback with an accessible error message and Retry map button (reloads page). Existing native rendering and coverage validation unchanged. Read-back verified; browser normal/error-path testing pending. LIVE and Apps Script unchanged until explicit promotion.
+- Maps: Leaflet 1.9.4, MapLibre GL 4.7.1, leaflet-maplibre integration 0.0.20 via unpkg, OpenFreeMap positron map style. No live dependency on the removed Cloudflare Worker, Clerk or legacy Apps Script map.
+- World Conquest pulls boundary GeoJSON from geoBoundaries (UK ADM1), geohacker/india (India), datasets/geo-countries (countries), click_that_hood (US and Canada), and FlagCDN. It retains list view if boundary data cannot load. External datasets may change or be unavailable.
+- Boundary stones use a pinned dcstones JSON gist plus boundary stones reference site; maps share Union geometry. Guide links external photos/Strava.
+- Running the Union hosts cached flags locally (50-state manifest and a special SVG), except Puerto Rico flag link; external Strava, PlotARoute and Spotify links are not required for core route data.
+- Cloudflare Web Analytics beacon present in each environment's homepage, Amtrak, Union and Union animation pages. Not found in World Conquest, boundary stone pages, Count the Rice or sitemap. Actual dashboard reporting and desired coverage not verified. Do not add tracking to unlisted pages without owner preference.
 
-- Owner confirmed TEST native map works and explicitly approved promotion. Promoted only the fallback replacement to LIVE trains/index.html, preserving LIVE-specific content. Read-back verified. LIVE browser verification and error-path test pending; Apps Script remains unchanged.
+## TEST GitHub Actions and tooling (reviewed 2026-12-19)
 
-### Apps Script map retirement checkpoint (2026-12-19)
-- Owner confirmed promoted LIVE native Amtrak page works; TEST also confirmed. Native map error path not independently exercised.
-- Updated TEST reference Code.gs (1b9ea67): removed the default public legacy Map template, getMapData(), and map-only helpers. Default web-app route now links to the LIVE map; authenticated ?page=publish route and Sheets modal remain. No actual Apps Script deployment changed by this commit.
-- Publishing no longer falls back to the legacy map for station names. Empty Stations lookup now blocks publication with a validation error; normal station lookup and snapshot payload unchanged. Synthetic regression checks passed for syntax, snapshot parity, private-field exclusion, empty-station error, and authenticated/unauthenticated web publisher routing. Actual spreadsheet preview still needs owner verification.
-- Next: owner replaces full Code.gs in Apps Script and checks Sheets Publish → Preview changes. Retain Map.html in Apps Script and the TEST reference until this passes. Then remove Map.html, and review active web-app deployment: archive if only the Sheets menu is used; otherwise update deployment to current code so the old public endpoint is no longer reachable. Publish.html and script properties retained. No changes to LIVE repository or snapshot data in this step.
+| Workflow | Actual behavior | Disposition |
+|---|---|---|
+| `cache-union-flags.yml` | Downloads state flags and commits local cache; manual or workflow/script change | Keep as maintenance tool; avoid unnecessary runs. |
+| `classify-delaware.yml` | Special Delaware classifier, writes route geometry metadata and diagnostics | Keep as explicit recovery tool; general classifier skips route 1. |
+| `classify-remaining-union.yml` | Classifies non-DE routes lacking edge flags using OSM; commits data/diagnostics even on partial failure | Keep for unclassified/revised geometry. Check diagnostics before promoting. |
+| `import-union-gpx.yml` | Downloads a shared Dropbox GPX zip, imports routes 44–50 only, classifies and commits | Historical narrow importer, not general purpose. Retain pending decision on future GPX refresh workflow. Do not run as a generic import; may overwrite revised geometries. |
 
-### Verified publisher and reference cleanup (2026-12-19)
-- Owner replaced and saved the simplified Apps Script Code.gs and verified the Sheets publisher preview. GitHub copy remains current. No data publish required for this check.
-- Removed obsolete apps-script/trains/Map.html from TEST (commit 9c97a68); confirmed path no longer exists. Original available in Git history. Code.gs and Publish.html retained. Neither current TEST nor LIVE trains/index.html refers to an Apps Script URL or constructs an iframe; residual unused iframe CSS is harmless.
-- Final owner steps: delete Map.html in Apps Script; if publishing exclusively via Sheets menu, archive old web-app deployment(s) after confirming no other consumers. If separate web publisher URL is needed, update deployment to new version instead. Re-test preview. Old deployment state remains unverified. No LIVE repo or spreadsheet data changes.
+All four are TEST-only, can affect `union/routes.geojson` or assets, and have push-path and manual triggers. The importer and classifier share a trigger on classifier-script changes but have different concurrency groups; avoid triggering both or running them concurrently. Source reviewed, workflow run history not obtained, no actions invoked. Security-smoke workflow already retired with Worker. Preserve scripts/data until a replacement workflow is agreed.
 
-### Mobile publisher — required deployment (2026-12-19)
-- Owner confirms the existing authenticated web-app URL ending in /exec?page=publish is intentionally used for mobile publishing because the desktop Sheets custom menu is unavailable on mobile. Preserve this existing deployment and bookmark. Do not archive the active publisher or create a replacement deployment unnecessarily; update that deployment in place for future script releases.
-- Owner screenshot shows Apps Script Train Map project contains only Code.gs and Publish.html; Map.html deleted. Manage deployments lists one active deployment, Optimizing, version 28 (2026-12-19 9:22 AM), with deployment ID matching the owner's supplied mobile link prefix. Other shown deployments are archived. Do not reactivate them. Full authenticated publisher URL kept out of the public reference docs.
-- Final verification (2026-12-19): owner confirmed existing authenticated mobile publisher preview works and bare /exec URL shows map-moved notice. Legacy map retirement complete. Keep Optimizing v28 active; no additional deployment or LIVE repository changes required. Verification was owner-reported; no new data publication or native-map failure simulation was required.
+## Development, regression and rollback procedure
+
+1. Read AGENTS, ARCHITECTURE, TODO, HANDOFF from TEST; inspect affected source and current revision. Identify public data vs private sources and do not expose secrets. Compare relevant TEST/LIVE files before changing either.
+2. Make the smallest reversible TEST change. For an intended sitemap page update, alter sitemap table and HTML together, check every intended path, confirm unlisted/admin boundaries, and promote the matching sitemap HTML when LIVE is explicitly authorized. Count the Rice remains LIVE-only; verify shared entries resolve to corresponding environment.
+3. Check affected files for syntax/parse errors and relevant data invariants. For route changes, enforce exactly 50 unique numbered state features, valid geometry, one boolean named-road flag per edge when classified, and no unintended changes to other features. For travel changes, preserve expected schemas and untouched records. For publisher changes, validate preview, privacy exclusions, matching snapshots/version behavior and authorization.
+4. After Pages deploys, check TEST homepage links and affected standalone pages, nested navigation, desktop/mobile layout, map rendering, and representative content. If changing Amtrak publisher, verify desktop and mobile previews; exercise error/retry and actual publishing on a deliberately approved data change. Where automation cannot verify an interaction, explicitly request owner verification. Keep an untested path labeled untested.
+5. Promote only explicitly approved code or routine data changes authorized by the owner. Selectively update LIVE files from current revisions; preserve LIVE-specific analytics, URLs, titles and content. Leave TEST-only docs/scripts/workflows behind. For sitemap promotion, retain both copies and compare exact file content plus this table.
+6. Verify LIVE commit contents and deployed page behavior, record the result and remaining limitations in HANDOFF/TODO/ARCHITECTURE. If regression occurs, revert the responsible commit/file on TEST first, then LIVE on approval; do not reset branches or overwrite newer unrelated edits. For publisher partial failure, use existing preview recovery rather than creating a new data version.
+7. Roll back code from Git history if needed. Apps Script rollback is a manual replacement of known-good source and, if required, updating the existing mobile deployment to that version; never archive the required mobile bookmark. A data rollback needs deliberate review and a validated publisher plan.
+
+## Retired and remaining candidates
+
+- Retired 12 obsolete TEST files (2026-12-17) including Worker/D1 config, private note import and auth setup, security smoke, version history, legacy dashboard/map and snapshot pages. Original files remain in Git history.
+- Legacy map source and fallback removed from TEST/LIVE and Apps Script; reference removed from TEST (9c97a68). Owner verified final routes. In TEST, redundant `trains/native-map.html` (locked to obsolete snapshot v3), unreferenced `release-metadata.js` from retired history, and connection-test marker removed 2026-12-19. No LIVE feature code changed by this deletion.
+- Unreferenced train image assets (TEST train-1.png to train-6.png, LIVE bonch-train.png) and LIVE rice.webp not used by inspected page source. Keep until confirming they are not standalone/shared assets. No assets or audio removed in this audit.
+- LIVE homepage and animation page HTML titles still include “Test”/“(TEST)” despite LIVE mode; flag for a narrow LIVE-specific correction with approval.
+- Verify authoritative nameserver delegation and actual analytics dashboard reporting/desired public-page coverage; browser redirects and sitemap deployment verified.
+- Future tasks: map-based travel editor, general-purpose GPX refresh workflow decision, Amtrak network refresh procedure/geometry accuracy audit. Keep testing/documentation routine.
