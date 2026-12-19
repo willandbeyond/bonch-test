@@ -4,10 +4,9 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **Verify remaining infrastructure details** — authoritative DNS delegation and Cloudflare analytics dashboard; HTTP and www redirects verified. Decide analytics coverage for public pages (do not add unlisted tracking by default).
+- [ ] **Verify remaining infrastructure details** — authoritative DNS delegation and Cloudflare analytics dashboard; HTTP and www redirects verified. Source coverage verified for all 17 content pages (LIVE and TEST); TEST sitemap redirect exempt. Actual dashboard reporting remains to verify.
 - [ ] **Decide remaining unused assets and historical GPX import workflow** — unreferenced train images and rice.webp retained; importer covers only routes 44–50 and is not a general refresh mechanism. All four workflows reviewed; no workflow was deleted without a confirmed replacement/disuse.
 - [ ] **Map-based travel editor** — current World Conquest page is read-only; design a safe update flow before implementation.
-- [ ] **Correct LIVE-only page titles** — homepage and Running the Union animation title include Test; fix selectively when approved.
 
 ## Eventually
 
@@ -17,7 +16,7 @@ Living roadmap maintained in TEST.
 
 ## Completed
 
-- [x] Human-readable unlisted canonical LIVE sitemap, inventory in ARCHITECTURE.md, TEST redirect, corresponding red TEST URLs, current source/data difference notes, and both stone-page easter egg labels. Sitemap maintenance required per AGENTS.md.
+- [x] Human-readable unlisted canonical LIVE sitemap, inventory in ARCHITECTURE.md, TEST redirect, right-aligned LIVE URLs and red Test links (or gray live only), current source/data difference notes, and both stone-page easter egg labels. Unlisted hover explanation, noindex policy for TEST and LIVE unlisted/easter eggs, and analytics footer/coverage verified in repository source. Sitemap maintenance required per AGENTS.md.
 - [x] Current architecture baseline, source/dependency and GitHub Actions inventory, data parity and structural audit, regression/rollback procedure; consolidated documentation.
 - [x] Removed obsolete TEST native-map preview, release metadata and GitHub connection-test marker (2026-12-19). No LIVE feature-code changes.
 - [x] Apps Script legacy map retirement — native maps verified in TEST and LIVE; removed iframe fallback, legacy map endpoint and Map.html. Simplified Code.gs verified in desktop and mobile publisher previews. Active deployment v28 kept; bare /exec map-moved notice verified.
