@@ -17,7 +17,7 @@ Living roadmap maintained in TEST.
 
 ## Completed
 
-- [x] Human-readable unlisted sitemap in ARCHITECTURE.md and TEST/LIVE sitemap/index.html; both pages rendered and verified. Sitemap changes required in future page work per AGENTS.md.
+- [x] Human-readable unlisted canonical LIVE sitemap, inventory in ARCHITECTURE.md, TEST redirect, corresponding red TEST URLs, current source/data difference notes, and both stone-page easter egg labels. Sitemap maintenance required per AGENTS.md.
 - [x] Current architecture baseline, source/dependency and GitHub Actions inventory, data parity and structural audit, regression/rollback procedure; consolidated documentation.
 - [x] Removed obsolete TEST native-map preview, release metadata and GitHub connection-test marker (2026-12-19). No LIVE feature-code changes.
 - [x] Apps Script legacy map retirement — native maps verified in TEST and LIVE; removed iframe fallback, legacy map endpoint and Map.html. Simplified Code.gs verified in desktop and mobile publisher previews. Active deployment v28 kept; bare /exec map-moved notice verified.
