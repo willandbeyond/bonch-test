@@ -12,10 +12,10 @@ function doGet(e) {
     return HtmlService.createHtmlOutputFromFile('Publish')
       .setTitle('Publish Trains to bonch.fyi');
   }
-  return HtmlService.createTemplateFromFile('Map')
-    .evaluate()
-    .setTitle('Amtrak System Completion')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return HtmlService.createHtmlOutput(
+    '<p>The Amtrak map has moved to ' +
+    '<a href="https://bonch.fyi/trains/" target="_top">bonch.fyi/trains/</a>.</p>'
+  ).setTitle('Amtrak map moved');
 }
 
 function onOpen() {
@@ -54,12 +54,6 @@ function headerIndex_(headers, names) {
   return -1;
 }
 
-function containingHeader_(headers, term) {
-  return headers.findIndex(x =>
-    String(x || '').toLowerCase().includes(term.toLowerCase())
-  );
-}
-
 function requiredColumn_(headers, names, sheetName) {
   const i = headerIndex_(headers, names);
   if (i < 0) {
@@ -73,14 +67,6 @@ function segmentIds_(token) {
     .split(';')
     .map(x => x.trim())
     .filter(Boolean);
-}
-
-function dateString_(value) {
-  if (!value) return '';
-  const d = value instanceof Date ? value : new Date(value);
-  if (isNaN(d.getTime())) return '';
-  return (d.getMonth() + 1) + '/' + d.getDate() +
-    '/' + String(d.getFullYear()).slice(-2);
 }
 
 function stationNames_(sheet) {
@@ -153,163 +139,6 @@ function stationNames_(sheet) {
     });
   }
   return names;
-}
-
-// =====================================================
-// MAP DATA — SAME PUBLIC INTERFACE AS BEFORE
-// =====================================================
-
-function getMapData() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const mapSheet = sheet_(ss, 'Map Data');
-  const tripsSheet = sheet_(ss, 'Trips');
-  const stationsSheet = sheet_(ss, 'Stations');
-  const lookupSheet = sheet_(ss, 'Trip Lookup');
-
-  const stationNames = stationNames_(stationsSheet);
-  const lookup = lookupSheet.getDataRange().getValues();
-  const lh = lookup[0] || [];
-  const keyCol = requiredColumn_(lh, ['key'], 'Trip Lookup');
-
-  let lookupTokenCol = headerIndex_(lh,
-    ['segment token', 'segment token (backend)', 'segment_token']);
-  if (lookupTokenCol < 0) {
-    lookupTokenCol = containingHeader_(lh, 'segment token');
-  }
-  if (lookupTokenCol < 0) {
-    throw new Error('Missing segment token column on Trip Lookup');
-  }
-
-  const servicesBySegment = {};
-  lookup.slice(1).forEach(row => {
-    const key = String(row[keyCol] || '').trim();
-    const token = row[lookupTokenCol];
-    if (!key || !token || !key.includes('|')) return;
-
-    const service = key.substring(0, key.indexOf('|')).trim();
-    if (!service) return;
-
-    new Set(segmentIds_(token)).forEach(id => {
-      if (!servicesBySegment[id]) {
-        servicesBySegment[id] = new Set();
-      }
-      servicesBySegment[id].add(service);
-    });
-  });
-
-  const trips = tripsSheet.getDataRange().getValues();
-  const th = trips[0] || [];
-  const dateCol = requiredColumn_(th, ['date'], 'Trips');
-
-  let tokenCol = headerIndex_(th,
-    ['segment token', 'segment token (backend)', 'segment_token']);
-  if (tokenCol < 0) tokenCol = containingHeader_(th, 'segment token');
-  if (tokenCol < 0) {
-    throw new Error('Missing segment token column on Trips');
-  }
-
-  const firstRidden = {};
-  const rideCounts = {};
-
-  trips.slice(1).forEach(row => {
-    const value = row[dateCol];
-    const token = row[tokenCol];
-    if (!value || !token) return;
-
-    const d = value instanceof Date ? value : new Date(value);
-    if (isNaN(d.getTime())) return;
-
-    new Set(segmentIds_(token)).forEach(id => {
-      rideCounts[id] = (rideCounts[id] || 0) + 1;
-      if (!firstRidden[id] || d < firstRidden[id]) {
-        firstRidden[id] = d;
-      }
-    });
-  });
-
-  const mapRows = mapSheet.getDataRange().getValues();
-  const mh = mapRows[0] || [];
-  const idCol = requiredColumn_(mh,
-    ['segment id', 'segment_id'], 'Map Data');
-  const milesCol = requiredColumn_(mh, ['miles'], 'Map Data');
-  const fromCol = requiredColumn_(mh,
-    ['from', 'from code', 'from_code'], 'Map Data');
-  const toCol = requiredColumn_(mh,
-    ['to', 'to code', 'to_code'], 'Map Data');
-
-  let geometryCol = headerIndex_(mh,
-    ['geometry', 'coordinates', 'points',
-     'geometry (gtfs lat,lon pairs)']);
-  if (geometryCol < 0) {
-    geometryCol = containingHeader_(mh, 'geometry');
-  }
-  if (geometryCol < 0) {
-    throw new Error('Missing geometry column on Map Data');
-  }
-
-  const segments = [];
-  let totalMiles = 0, riddenMiles = 0, riddenSegments = 0;
-
-  mapRows.slice(1).forEach(row => {
-    const id = String(row[idCol] || '').trim();
-    if (!id) return;
-
-    const from = String(row[fromCol] || '').trim().toUpperCase();
-    const to = String(row[toCol] || '').trim().toUpperCase();
-    const miles = Number(row[milesCol]) || 0;
-
-    let points = [];
-    const raw = row[geometryCol];
-
-    if (Array.isArray(raw)) {
-      points = raw;
-    } else if (raw) {
-      try {
-        const parsed = JSON.parse(String(raw));
-        if (Array.isArray(parsed)) points = parsed;
-      } catch (_) {
-        points = String(raw).split(';').map(pair => {
-          const p = pair.split(',').map(Number);
-          return p.length >= 2 && p.every(Number.isFinite)
-            ? [p[0], p[1]] : null;
-        }).filter(Boolean);
-      }
-    }
-
-    const rideCount = rideCounts[id] || 0;
-    const ridden = rideCount > 0;
-    totalMiles += miles;
-
-    if (ridden) {
-      riddenMiles += miles;
-      riddenSegments++;
-    }
-
-    segments.push({
-      id,
-      from,
-      to,
-      fromName: stationNames[from] || from,
-      toName: stationNames[to] || to,
-      miles,
-      ridden,
-      firstRidden: ridden ? dateString_(firstRidden[id]) : '',
-      rideCount,
-      services: Array.from(servicesBySegment[id] || [])
-        .sort((a, b) => a.localeCompare(b)),
-      points
-    });
-  });
-
-  return {
-    segments,
-    stats: {
-      riddenSegments,
-      totalSegments: segments.length,
-      riddenMiles,
-      totalMiles
-    }
-  };
 }
 
 // =====================================================
@@ -569,10 +398,7 @@ function snapshotSource_() {
 
   const stationNames = stationNames_(stationsSheet);
   if (!Object.keys(stationNames).length) {
-    getMapData().segments.forEach(s => {
-      stationNames[s.from] = s.fromName;
-      stationNames[s.to] = s.toName;
-    });
+    errors.push('No station names found on Stations. Check station codes and names before publishing.');
   }
 
   trips.forEach(t => {
