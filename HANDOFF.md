@@ -2,7 +2,7 @@
 
 2026-12-19
 
-- Canonical LIVE sitemap at https://bonch.fyi/sitemap/ now includes source links for every intended page, approved Trains/Travel/Running spreadsheet links (existing authorization unchanged), public data/code, LIVE/TEST file-browser links and TEST archive. Retain unlisted/noindex and TEST redirect. The source update is committed; live rendering to verify. Prior sitemap visual and redirect verified. Keep ARCHITECTURE inventory synchronized.
+- Canonical LIVE sitemap at https://bonch.fyi/sitemap/ now includes source links for every intended page, approved Trains/Travel/Running spreadsheet links (existing authorization unchanged), public data/code, LIVE/TEST file-browser links and TEST archive. Retain unlisted/noindex and TEST redirect. Source update committed and latest LIVE rendering verified in fresh browser request. Prior TEST sitemap redirect verified. Keep ARCHITECTURE inventory synchronized.
 - Owner accepts analytics coverage (17 content-page beacons; TEST redirect exempt) without confirming actual reporting due to limited dashboard detail. Public DNS and HTTP/www redirects verified previously. Do not reintroduce Worker, D1 or Clerk.
 - Archived six unused TEST train image assets from root to `_archive/train-images/`; identical blob SHAs verified, original paths absent. LIVE image assets untouched.
 - GPX importer shelved, not deleted: manual-only workflow with explicit checkbox and shared classifier concurrency. Scripts and all 51 planned route geometries retained (50 states + bonus Puerto Rico); no route changes or importer run. Avoid historical import for general repairs; reuse/adapt for later projects.
