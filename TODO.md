@@ -4,8 +4,8 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **Finish canonical publisher migration** — TEST frontends verified loading shared LIVE trip/travel snapshots; single-target Apps Script references committed and offline mock-tested. Owner to install both complete files in each bound project, update existing mobile deployments, verify four desktop/mobile previews; then remove unused TEST snapshot-data.js and travel/travel-data.json. First approved real data write and cache/Pages freshness verification remain pending.
-- [ ] **World Conquest publisher** — prior dual-target desktop/mobile preview verified; first approved genuine data write using the single-target publisher remains pending.
+- [ ] **Finish canonical publisher migration** — TEST frontends verified loading shared LIVE trip/travel snapshots; single-target Apps Script references committed and offline mock-tested. Owner to install both complete files in each bound project, update existing Amtrak mobile deployment and create the correct Travel-bound mobile deployment (owner found accidental deployment under Train Map), verify four desktop/mobile previews; then remove unused TEST snapshot-data.js and travel/travel-data.json. First approved real data write and cache/Pages freshness verification remain pending.
+- [ ] **World Conquest publisher** — prior dual-target desktop preview verified; Travel mobile deployment discovery invalidates earlier mobile confirmation; first approved genuine data write using the single-target publisher remains pending.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
 
 ## Eventually
