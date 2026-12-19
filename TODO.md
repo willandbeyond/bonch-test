@@ -4,7 +4,7 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **World Conquest publisher** — TEST reference code and UI built, offline current-source and preview/recovery tests passed. Owner confirmed empty Travel Apps Script project; install both reference files, configure four Script Properties, test desktop and mobile preview, then approve first new-data publish. Current source payload matches both sites; no data publish needed now.
+- [ ] **World Conquest publisher** — TEST reference code and UI built, offline current-source and preview/recovery tests passed. Owner installed both files and verified authenticated desktop no-change and temporary added-record previews. Remove temporary source test entry, deploy owner-only web app, verify mobile no-change preview, then approve first genuine data publish; both remote snapshots still match and are unchanged.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
 
 ## Eventually
