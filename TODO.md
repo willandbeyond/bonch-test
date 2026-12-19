@@ -4,7 +4,7 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **World Conquest publisher** — TEST reference code and UI built, offline current-source and preview/recovery tests passed. Create Apps Script bound to Travel, configure four Script Properties, test desktop and mobile preview, then approve first new-data publish. Current source payload matches both sites; no data publish needed now.
+- [ ] **World Conquest publisher** — TEST reference code and UI built, offline current-source and preview/recovery tests passed. Owner confirmed empty Travel Apps Script project; install both reference files, configure four Script Properties, test desktop and mobile preview, then approve first new-data publish. Current source payload matches both sites; no data publish needed now.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
 
 ## Eventually
@@ -17,7 +17,7 @@ Living roadmap maintained in TEST.
 
 - [x] Analytics tag coverage accepted by owner; dashboard detail insufficient to verify individual visits, actual event receipt remains unverified by choice.
 - [x] GPX importer shelved: preserve script/workflow, manual confirmation only and shared classifier concurrency; all 51 planned geometries complete (50 states + Puerto Rico). Six unused TEST train images archived with identical blobs; LIVE images retained.
-- [x] Source links added to sitemap and architecture, including owner-approved three Google Sheets links, public data/code, repository trees and archive; existing permissions unchanged.
+- [x] Personal source links added to sitemap and architecture: Trains, Travel, Running and Boundary Stones Google Sheets plus architecture link. GitHub code/data and repo-folder links removed from sitemap; directory browsing remains documented in architecture, sheet permissions unchanged. TEST link status checkmarks/circular arrows reflect current feature/data parity.
 - [x] Travel source reconciliation: exclude explicitly marked non-owner/cancelled trips; Running / Places supplies all running/race metadata; offline candidate matches existing snapshot exactly.
 - [x] Public DNS verification (2026-12-19): Google Public DNS returned four Porkbun nameservers, four GitHub Pages apex A records, and TEST/WWW CNAMEs to willandbeyond.github.io. HTTP/www HTTPS redirects previously verified. No DNS changes needed.
 - [x] Human-readable unlisted canonical LIVE sitemap, inventory in ARCHITECTURE.md, TEST redirect, right-aligned LIVE URLs and red Test links (or gray live only), current source/data difference notes, and both stone-page easter egg labels. Unlisted hover explanation, noindex policy for TEST and LIVE unlisted/easter eggs, and analytics footer/coverage verified in repository source. Sitemap maintenance required per AGENTS.md.
