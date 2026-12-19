@@ -8,5 +8,5 @@
 - Removed obsolete Map.html from TEST repo (9c97a68); read-back confirmed absent. Historical copy remains in Git history.
 - Owner screenshot confirms Map.html deleted in Apps Script; only Code.gs and Publish.html remain. One active web deployment (Optimizing, version 28, Dec 19 9:22 AM); other shown deployments archived.
 - **Keep active deployment:** existing authenticated /exec?page=publish URL is required for mobile publishing (desktop Sheets menu unavailable). Preserve the same deployment ID/bookmark and authorization settings; do not archive it. Full URL omitted from public docs.
-- Final owner tests: open mobile bookmark signed in, check preview; open base /exec URL without query and check map-moved notice. If both pass, leave active deployment alone. If old code remains, update existing deployment to new version, not a separate deployment. Actual web routes not yet runtime-verified.
+- Owner confirmed both final web-route checks passed (mobile publisher preview and bare /exec map-moved notice). Legacy map retirement complete; no further deployment changes needed. Preserve the existing active mobile publisher. Desktop preview and TEST/LIVE native maps also verified by owner. Actual new-data publication and native-map error/retry path were not tested in this final cleanup.
 - See ARCHITECTURE.md and TODO.md. No additional LIVE changes needed.
