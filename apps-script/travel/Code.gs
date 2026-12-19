@@ -1,10 +1,7 @@
 // World Conquest publisher. Bind to Travel spreadsheet; configure Script Properties.
 // No spreadsheet IDs, credentials, private notes or admin deployment URL in source.
 const PATH_ = 'travel/travel-data.json';
-const TARGETS_ = [
-  {id:'test', name:'TEST', repo:'willandbeyond/bonch-test'},
-  {id:'live', name:'LIVE', repo:'willandbeyond/bonch-fyi'}
-];
+const TARGET_ = {id:'live', name:'Shared published data (LIVE)', repo:'willandbeyond/bonch-fyi'};
 const REGION_COUNTS_ = {states:50,provinces:13,india:36,uk:4};
 const SECTIONS_ = ['countries','states','provinces','india','uk'];
 function onOpen() {
@@ -166,7 +163,6 @@ function payload_(d){
     india:d.india.map(x=>({name:x.name,date:x.date})),uk:d.uk.map(x=>({name:x.name,date:x.date}))};
 }
 function equal_(a,b){return JSON.stringify(payload_(a))===JSON.stringify(payload_(b));}
-function sameSnapshot_(a,b){return a.updated===b.updated&&equal_(a,b);}
 function diff_(oldData,newData){
   const changes=[];
   SECTIONS_.forEach(k=>{
@@ -183,31 +179,24 @@ function diff_(oldData,newData){
   });
   return changes;
 }
-function plan_(test,live,source,today){
+function plan_(remote,source,today){
   const src=source.payload;
-  if(sameSnapshot_(test.data,live.data)){
-    if(equal_(test.data,src))return {mode:'unchanged',target:test.data};
-    return {mode:'publish',target:{countries:src.countries,states:src.states,provinces:src.provinces,updated:today,india:src.india,uk:src.uk}};
-  }
-  // A previous partial publish is recoverable only if one existing snapshot
-  // already agrees with the current spreadsheet payload.
-  if(equal_(test.data,src))return {mode:'recover',target:test.data,raw:test.raw};
-  if(equal_(live.data,src))return {mode:'recover',target:live.data,raw:live.raw};
-  throw new Error('TEST and LIVE differ, and neither matches the current source. Review the split before publishing; nothing was written.');
+  if(equal_(remote.data,src))return {mode:'unchanged',target:remote.data};
+  return {mode:'publish',target:{countries:src.countries,states:src.states,provinces:src.provinces,updated:today,india:src.india,uk:src.uk}};
 }
 function buildPreview_(){
-  const cfg=config_(),test=readRemote_(cfg,TARGETS_[0]),live=readRemote_(cfg,TARGETS_[1]);
-  const source=readSource_(cfg,test.data);
+  const cfg=config_(),remote=readRemote_(cfg,TARGET_);
+  const source=readSource_(cfg,remote.data);
   const today=Utilities.formatDate(new Date(),'America/New_York','yyyy-MM-dd');
-  const plan=plan_(test,live,source,today);validateRemote_(plan.target);
+  const plan=plan_(remote,source,today);validateRemote_(plan.target);
   const confirmation=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
-    JSON.stringify([test.sha,live.sha,plan.mode,plan.target,source.excluded]),Utilities.Charset.UTF_8));
-  const targets=[test,live].map(r=>({
-    id:r.dest.id,name:r.dest.name,current:r.data.updated,
-    needsWrite:!sameSnapshot_(r.data,plan.target),
-    changes:diff_(payload_(r.data),payload_(plan.target))
-  }));
-  return {cfg:cfg,remotes:[test,live],plan:plan,confirmation:confirmation,public:{
+    JSON.stringify([remote.dest.repo,remote.sha,plan.mode,plan.target,source.excluded]),Utilities.Charset.UTF_8));
+  const targets=[{
+    id:remote.dest.id,name:remote.dest.name,current:remote.data.updated,
+    needsWrite:plan.mode!=='unchanged',
+    changes:diff_(payload_(remote.data),payload_(plan.target))
+  }];
+  return {cfg:cfg,remote:remote,plan:plan,confirmation:confirmation,public:{
     mode:plan.mode,updated:plan.target.updated,confirmation:confirmation,targets:targets,
     excludedCount:source.excluded.length,
     counts:{countries:plan.target.countries.length,states:plan.target.states.length,
@@ -217,7 +206,8 @@ function buildPreview_(){
 }
 function getTravelPreview(){assertPublisher_();return buildPreview_().public;}
 function writeRemote_(cfg,remote,plan){
-  const raw=plan.raw||JSON.stringify(plan.target,null,2)+'\n';
+  if(remote.dest.repo!==TARGET_.repo||remote.dest.id!==TARGET_.id)throw new Error('Unexpected publication destination.');
+  const raw=JSON.stringify(plan.target,null,2)+'\n';
   const blob=Utilities.newBlob(raw,'application/json').getBytes();
   const response=github_(cfg,remote.dest,'put',{message:'data: publish World Conquest '+plan.target.updated+' [skip ci]',
     content:Utilities.base64Encode(blob),sha:remote.sha,branch:'main'});
@@ -231,14 +221,14 @@ function publishTravel(expectedConfirmation){
   try{
     const p=buildPreview_();
     if(!expectedConfirmation||expectedConfirmation!==p.confirmation)throw new Error('Spreadsheet or GitHub changed since preview; refresh before publishing.');
-    const results=[];let failed=false;
-    for(const remote of p.remotes){
-      if(failed){results.push({name:remote.dest.name,status:'not attempted'});continue;}
-      if(sameSnapshot_(remote.data,p.plan.target)){results.push({name:remote.dest.name,status:'already current'});continue;}
-      try{results.push(writeRemote_(p.cfg,remote,p.plan));}
-      catch(err){failed=true;results.push({name:remote.dest.name,status:'failed',error:String(err.message||err)});}
+    if(p.plan.mode==='unchanged'){
+      return {status:'unchanged',results:[{name:p.remote.dest.name,status:'already current'}],
+        message:'Shared published data already matches the current source. Nothing to publish.'};
     }
-    return {status:failed?'partial / failed':p.plan.mode==='unchanged'?'unchanged':'committed',results:results,
-      message:failed?'Refresh preview and retry synchronization. LIVE is not attempted if TEST fails.':'GitHub commit state confirmed; Pages deployment is separate.'};
+    // Compare-and-swap via the previewed blob SHA. If a response is uncertain,
+    // refresh the preview: an already committed payload is a no-op.
+    const committed=writeRemote_(p.cfg,p.remote,p.plan);
+    return {status:'committed',results:[committed],
+      message:'Shared data committed to GitHub for both TEST and LIVE. Pages deployment is separate.'};
   }finally{lock.releaseLock();}
 }

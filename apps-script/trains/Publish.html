@@ -190,8 +190,8 @@
   <h2>🚆 Publish to bonch.fyi</h2>
 
   <p class="muted">
-    Compare Google Sheets with both GitHub repositories.
-    One confirmation publishes the same data to test and live.
+    Compare Google Sheets with the shared published data.
+    One confirmation updates the data used by both TEST and LIVE.
   </p>
 
   <button id="refresh" onclick="preview()">
@@ -228,7 +228,7 @@
 
     function fail(error) {
       result.replaceChildren(
-        el('p', error.message || String(error), 'error')
+        el('p', (error.message || String(error)) + ' Refresh preview before retrying.', 'error')
       );
 
       confirmation = '';
@@ -249,19 +249,14 @@
 
       if (mode === 'unchanged') {
         headline = 'Data #' + current;
-        detail = 'Both repositories are already current.';
-      } else if (mode === 'recover') {
-        headline = 'Data #' + next;
-        detail =
-          'Complete an interrupted publication. ' +
-          'No new version will be created.';
+        detail = 'The shared data is already current.';
       } else if (mode === 'blocked') {
         headline = 'Publication blocked';
         detail = 'Resolve the errors below before publishing.';
       } else {
         headline = 'Data #' + current + ' → Data #' + next;
         detail =
-          'Both repositories will receive Data #' + next +
+          'The shared data source will receive Data #' + next +
           ' after confirmation.';
       }
 
@@ -275,7 +270,7 @@
 
     function destinationSection(destinations) {
       const section = el('section');
-      section.append(el('h3', 'Publication destinations'));
+      section.append(el('h3', 'Publication destination'));
 
       (destinations || []).forEach(d => {
         const row = el('div', undefined, 'destination');
@@ -286,9 +281,7 @@
           el('div', d.name + ' · Data #' + d.version,
             'destination-name'),
           el('div',
-            d.id === 'test'
-              ? 'test.bonch.fyi/trains/'
-              : 'bonch.fyi/trains/',
+            'bonch.fyi · shared by TEST and LIVE',
             'destination-detail')
         );
 
@@ -359,7 +352,7 @@
 
       result.replaceChildren(
         el('p',
-          'Validating spreadsheet and reading both GitHub repositories…',
+          'Validating spreadsheet and reading shared published data…',
           'muted')
       );
 
@@ -436,19 +429,10 @@
 
           showMetrics(p.changedMetrics);
 
-          if (p.mode === 'recover') {
-            result.append(
-              el('div',
-                'Recovery mode: only the destination missing ' +
-                'the newer snapshot will be updated.',
-                'notice')
-            );
-          }
-
           if (p.unchanged) {
             result.append(
               el('p',
-                'Both snapshots are already up to date.',
+                'Shared published data is already up to date.',
                 'muted')
             );
           } else if (p.errors && p.errors.length) {
@@ -461,11 +445,7 @@
           } else if (p.mode !== 'blocked') {
             confirmation = p.confirmation;
             confirmButton.textContent =
-              p.mode === 'recover'
-                ? 'Complete synchronization · Data #' +
-                  p.nextDataVersion
-                : 'Confirm publish to both · Data #' +
-                  p.nextDataVersion;
+              'Confirm publish · Data #' + p.nextDataVersion;
             confirmButton.style.display = 'inline-block';
           }
         })
@@ -483,9 +463,7 @@
       const section = el('div', undefined, 'version');
       section.append(
         el('div',
-          r.status === 'partial'
-            ? 'PARTIAL PUBLICATION'
-            : 'CURRENT DATA VERSION',
+          'CURRENT DATA VERSION',
           'version-title'),
         el('div',
           'Data #' + r.dataVersion,
@@ -495,7 +473,7 @@
 
       result.append(
         el('p', r.message,
-          r.status === 'partial' ? 'warning' : 'status')
+          'status')
       );
 
       (r.destinations || []).forEach(d => {
@@ -531,11 +509,7 @@
         result.append(card);
       });
 
-      if (r.status === 'partial') {
-        const retry = el('button', 'Preview recovery');
-        retry.addEventListener('click', preview);
-        result.append(retry);
-      } else {
+      {
         result.append(
           el('p',
             'GitHub Pages deployment is separate from the ' +
@@ -567,7 +541,7 @@
 
       result.append(
         el('p',
-          'Publishing to test and live GitHub repositories…',
+          'Publishing to the shared LIVE data source…',
           'muted')
       );
 

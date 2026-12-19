@@ -27,10 +27,10 @@
 </head>
 <body>
   <h1>Publish World Conquest</h1>
-  <p class="muted">Travel and Running spreadsheets → TEST → LIVE. Private notes and excluded trips are not published.</p>
+  <p class="muted">Travel and Running spreadsheets → shared published data for TEST and LIVE. Private notes and excluded trips are not published.</p>
   <div class="actions">
     <button id="preview">Refresh preview</button>
-    <button id="commit">Publish to TEST and LIVE</button>
+    <button id="commit">Publish shared data</button>
   </div>
   <div id="status" class="notice" role="status" aria-live="polite">Loading preview…</div>
   <div id="summary" class="summary" aria-label="Public snapshot counts"></div>
@@ -48,7 +48,7 @@
     function render(p){
       clear();confirmation=p.mode==='unchanged'?null:p.confirmation;
       commit.style.display=confirmation?'inline-block':'none';
-      message(p.mode==='unchanged'?'Both repositories match the current source. Nothing to publish.':p.mode==='recover'?'TEST and LIVE are out of sync. Review the recovery below before publishing.':'Review the exact changes below. Publication updates TEST first, then LIVE.');
+      message(p.mode==='unchanged'?'Shared published data matches the current source. Nothing to publish.':'Review the exact changes below. One publication updates the shared data used by TEST and LIVE.');
       for(const [key,label] of [['countries','Country visits'],['states','States'],['run','Run'],['bike','Bike'],['race','Race'],['provinces','Canada'],['india','India'],['uk','UK']]){
         const item=node('div',null,'stat');item.append(node('strong',p.counts[key]),node('span',label));summary.append(item);
       }
@@ -69,11 +69,11 @@
       }
       busy(false);
     }
-    function failure(e){confirmation=null;commit.style.display='none';message(e.message||String(e),true);busy(false);}
+    function failure(e){confirmation=null;commit.style.display='none';message((e.message||String(e))+' Refresh preview before retrying.',true);busy(false);}
     function refresh(){confirmation=null;commit.style.display='none';clear();message('Loading preview…');busy(true);google.script.run.withSuccessHandler(render).withFailureHandler(failure).getTravelPreview();}
     function done(r){
       confirmation=null;commit.style.display='none';results.replaceChildren();
-      message(r.message,r.status==='partial / failed');
+      message(r.message,false);
       for(const x of r.results){const p=node('p',x.name+': '+x.status+(x.error?' — '+x.error:''),'result');
         if(x.commitUrl){const a=node('a','View commit');a.href=x.commitUrl;a.target='_blank';a.rel='noopener';p.append(' · ',a);}results.append(p);}
       busy(false);
@@ -81,7 +81,7 @@
     preview.addEventListener('click',refresh);
     commit.addEventListener('click',()=>{
       if(!confirmation)return;
-      const c=confirmation;confirmation=null;busy(true);message('Publishing…');
+      const c=confirmation;confirmation=null;busy(true);message('Publishing shared data…');
       google.script.run.withSuccessHandler(done).withFailureHandler(failure).publishTravel(c);
     });
     refresh();

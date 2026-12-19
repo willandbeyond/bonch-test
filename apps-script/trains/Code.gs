@@ -1,10 +1,7 @@
 const SPREADSHEET_ID = '1tndDhlRDieNaZKxocxe-oyYKTKmGF-R2yx2fgFQwvJE';
 const PUBLISH_PATH_ = 'snapshot-data.js';
 const PUBLISH_BRANCH_ = 'main';
-const PUBLISH_REPOS_ = [
-  { id: 'test', name: 'Test', repo: 'willandbeyond/bonch-test' },
-  { id: 'live', name: 'Live', repo: 'willandbeyond/bonch-fyi' }
-];
+const PUBLISH_REPO_ = { id: 'live', name: 'Shared published data (LIVE)', repo: 'willandbeyond/bonch-fyi' };
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.page === 'publish') {
@@ -227,8 +224,8 @@ function readPublished_(destination) {
   };
 }
 
-function readBothPublished_() {
-  return PUBLISH_REPOS_.map(readPublished_);
+function readCanonicalPublished_() {
+  return readPublished_(PUBLISH_REPO_);
 }
 
 // =====================================================
@@ -463,25 +460,6 @@ function payloadEqual_(a, b) {
     JSON.stringify(payloadOnly_(b));
 }
 
-// Permit only the one-time addition of segment IDs to an otherwise identical snapshot.
-function segmentMigration_(test, live, source) {
-  if (!Array.isArray(test.trips) || !Array.isArray(live.trips)) return false;
-  if (!test.trips.every(t => Array.isArray(t.segments) && t.segments.length) ||
-      !live.trips.every(t => !Object.prototype.hasOwnProperty.call(t, 'segments'))) return false;
-  const strip = snapshot => Object.assign({}, snapshot, {
-    trips: snapshot.trips.map(t => {
-      const copy = Object.assign({}, t);
-      delete copy.segments;
-      return copy;
-    })
-  });
-  return snapshotEqual_(strip(test), live);
-}
-
-function snapshotEqual_(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
 function tripIdentity_(trip) {
   return [
     trip.date, trip.service, trip.from, trip.to
@@ -604,150 +582,42 @@ function metricChanges_(previous, current) {
 }
 
 // =====================================================
-// DUAL-REPOSITORY PUBLICATION PLAN
+// SINGLE CANONICAL PUBLICATION PLAN
 // =====================================================
 
 function buildPreview_() {
   const source = snapshotSource_();
-  const remotes = readBothPublished_();
-
-  const test = remotes[0];
-  const live = remotes[1];
-  const testVersion = publishedDataVersion_(test.data);
-  const liveVersion = publishedDataVersion_(live.data);
-
+  const remote = readCanonicalPublished_();
+  const version = publishedDataVersion_(remote.data);
   const errors = source.errors.slice();
   const warnings = source.warnings.slice();
-  const maxVersion = Math.max(testVersion, liveVersion);
+  const unchanged = payloadEqual_(source.payload, remote.data);
+  const mode = errors.length ? 'blocked' : unchanged ? 'unchanged' : 'new';
+  const nextVersion = unchanged ? version : version + 1;
+  if (!Number.isSafeInteger(nextVersion)) throw new Error('Data version exhausted.');
 
-  let mode = 'new';
-  let targetSnapshot = null;
-  let nextVersion = maxVersion + 1;
-
-  if (testVersion === liveVersion) {
-    if (segmentMigration_(test.data, live.data, source.payload)) {
-      warnings.push('One-time segment data migration: TEST already contains the authoritative IDs. Both repositories will receive a new matching data version.');
-    } else if (!snapshotEqual_(test.data, live.data)) {
-      errors.push(
-        'Test and live have the same Data version but different ' +
-        'snapshot contents. Resolve this before publishing.'
-      );
-      mode = 'blocked';
-    } else if (payloadEqual_(source.payload, test.data)) {
-      mode = 'unchanged';
-      nextVersion = maxVersion;
-      targetSnapshot = test.data;
-    }
-  } else if (Math.abs(testVersion - liveVersion) === 1) {
-    const ahead = testVersion > liveVersion ? test : live;
-    const behind = testVersion > liveVersion ? live : test;
-
-    if (payloadEqual_(source.payload, ahead.data)) {
-      // One destination already received the new publication.
-      // Copy that exact snapshot to the other destination.
-      mode = 'recover';
-      nextVersion = maxVersion;
-      targetSnapshot = ahead.data;
-      warnings.push(
-        ahead.name + ' already has Data #' + maxVersion +
-        '. ' + behind.name + ' will be synchronized without ' +
-        'creating a new version.'
-      );
-    } else {
-      mode = 'blocked';
-      errors.push(
-        'Repositories have different versions and the ' +
-        'spreadsheet no longer matches the newer snapshot. ' +
-        'Resolve the partial publication before making new changes.'
-      );
-    }
-  } else {
-    mode = 'blocked';
-    errors.push(
-      'Repository data versions differ by more than one. ' +
-      'Manual reconciliation is required.'
-    );
-  }
-
-  // A recovery must not overwrite a newer, unrelated snapshot.
-  if (mode === 'recover') {
-    const older = testVersion < liveVersion ? test : live;
-    if (publishedDataVersion_(older.data) !== nextVersion - 1) {
-      errors.push('Unexpected recovery version.');
-      mode = 'blocked';
-    }
-  }
-
-  const reference = mode === 'recover'
-    ? (testVersion < liveVersion ? test : live)
-    : (segmentMigration_(test.data, live.data, source.payload) ? live : test);
-
-  const tripChanges = tripChanges_(
-    reference.data.trips,
-    source.payload.trips
-  );
-  const changedMetrics = metricChanges_(
-    reference.data,
-    source.payload
-  );
-
+  const tripChanges = tripChanges_(remote.data.trips, source.payload.trips);
+  const changedMetrics = metricChanges_(remote.data, source.payload);
   tripChanges.ambiguous.forEach(w => warnings.push(w));
-
   if (tripChanges.removed.length) {
-    warnings.push(
-      tripChanges.removed.length +
-      ' previously published trip(s) are missing.'
-    );
+    warnings.push(tripChanges.removed.length +
+      ' previously published trip(s) are missing.');
   }
 
-  const unchanged = mode === 'unchanged';
-
-  const destinations = remotes.map(remote => ({
-    id: remote.id,
-    name: remote.name,
-    repo: remote.repo,
-    sha: remote.sha,
-    version: publishedDataVersion_(remote.data),
-    action: mode === 'recover'
-      ? (publishedDataVersion_(remote.data) === nextVersion
-          ? 'Already updated'
-          : 'Synchronize')
-      : (mode === 'unchanged' ? 'Up to date' :
-         mode === 'blocked' ? 'Blocked' : 'Publish')
-  }));
-
-  // The confirmation token covers both GitHub SHAs and the exact
-  // source data. A changed sheet or remote snapshot invalidates it.
-  const confirmation = Utilities.base64EncodeWebSafe(
-    Utilities.computeDigest(
-      Utilities.DigestAlgorithm.SHA_256,
-      JSON.stringify({
-        source: source.payload,
-        remotes: remotes.map(r => ({
-          repo: r.repo,
-          sha: r.sha,
-          data: r.data
-        })),
-        mode,
-        nextVersion
-      })
-    )
-  );
-
-  return {
-    source,
-    remotes,
-    errors,
-    warnings,
-    mode,
-    nextVersion,
-    targetSnapshot,
-    destinations,
-    tripChanges,
-    changedMetrics,
-    unchanged,
-    confirmation
-  };
+  const destinations = [{
+    id: remote.id, name: remote.name, repo: remote.repo,
+    sha: remote.sha, version,
+    action: mode === 'blocked' ? 'Blocked' : unchanged ? 'Up to date' : 'Publish'
+  }];
+  // Bind approval to the exact candidate and current canonical blob.
+  const confirmation = Utilities.base64EncodeWebSafe(Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    JSON.stringify({
+      source: source.payload, repo: remote.repo, sha: remote.sha, mode, nextVersion
+    })
+  ));
+  return { source, remote, errors, warnings, mode, nextVersion,
+    destinations, tripChanges, changedMetrics, unchanged: mode === 'unchanged', confirmation };
 }
 
 function getPublishPreview() {
@@ -776,14 +646,14 @@ function getPublishPreview() {
 }
 
 // =====================================================
-// PUBLISH AND PARTIAL-FAILURE RECOVERY
+// PUBLISH ONCE TO CANONICAL DATA
 // =====================================================
 
 function writeSnapshot_(remote, snapshot) {
-  const destination = PUBLISH_REPOS_.find(d =>
-    d.id === remote.id
-  );
-  if (!destination) throw new Error('Unknown destination.');
+  const destination = PUBLISH_REPO_;
+  if (remote.repo !== destination.repo || remote.id !== destination.id) {
+    throw new Error('Unexpected publication destination.');
+  }
 
   const js = 'window.TRAIN_SNAPSHOT=' +
     JSON.stringify(snapshot) + ';\n';
@@ -852,62 +722,25 @@ function publishSnapshot(expectedConfirmation) {
           status: 'unchanged',
           dataVersion: d.version
         })),
-        message: 'Both repositories already have Data #' +
+        message: 'Shared published data is already Data #' +
           p.nextVersion + '. No changes needed.'
       };
     }
 
-    const snapshot = p.mode === 'recover'
-      ? p.targetSnapshot
-      : Object.assign({}, p.source.payload, {
-          dataVersion: p.nextVersion,
-          publishedAt: new Date().toISOString()
-        });
-
-    const results = [];
-    const errors = [];
-
-    // Test first, then live. Each destination is independently
-    // checked. A successful commit is never rolled back.
-    p.remotes.forEach(remote => {
-      if (snapshotEqual_(remote.data, snapshot)) {
-        results.push({
-          id: remote.id,
-          name: remote.name,
-          status: 'already-current',
-          dataVersion: snapshot.dataVersion
-        });
-        return;
-      }
-
-      try {
-        results.push(writeSnapshot_(remote, snapshot));
-      } catch (error) {
-        errors.push(remote.name + ': ' +
-          (error.message || String(error)));
-        results.push({
-          id: remote.id,
-          name: remote.name,
-          status: 'failed',
-          error: error.message || String(error)
-        });
-      }
+    const snapshot = Object.assign({}, p.source.payload, {
+      dataVersion: p.nextVersion,
+      publishedAt: new Date().toISOString()
     });
-
-    const failed = results.some(r => r.status === 'failed');
-
+    // The write uses the previewed blob SHA. On a failed or uncertain
+    // response, refresh preview; an already committed payload is a no-op.
+    const committed = writeSnapshot_(p.remote, snapshot);
     return {
-      status: failed ? 'partial' : 'committed',
+      status: 'committed',
       dataVersion: snapshot.dataVersion,
-      destinations: results,
-      message: failed
-        ? 'One or more destinations failed. ' +
-          'Refresh the preview and retry synchronization. ' +
-          'Do not create another data version. ' +
-          errors.join(' | ')
-        : 'Data #' + snapshot.dataVersion +
-          ' committed to both GitHub repositories. ' +
-          'GitHub Pages deployment is not yet confirmed.'
+      destinations: [committed],
+      message: 'Data #' + snapshot.dataVersion +
+        ' committed to the shared LIVE data source. TEST and LIVE use this data. ' +
+        'GitHub Pages deployment is not yet confirmed.'
     };
   } finally {
     lock.releaseLock();
