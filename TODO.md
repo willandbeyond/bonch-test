@@ -6,7 +6,7 @@ Living roadmap maintained in TEST.
 
 - [ ] **Confirm Cloudflare analytics reporting** — source coverage verified for all 17 content pages (LIVE and TEST); TEST sitemap redirect exempt. Actual recent visit receipt/reporting awaits dashboard confirmation.
 - [ ] **Decide remaining unused assets and historical GPX import workflow** — unreferenced train images and rice.webp retained; importer covers only routes 44–50 and is not a general refresh mechanism. All four workflows reviewed; no workflow was deleted without a confirmed replacement/disuse.
-- [ ] **Map-based travel editor** — current World Conquest page is read-only; design a safe update flow before implementation.
+- [ ] **Map-based travel editor** — source Travel spreadsheet and current snapshot confirmed; reconcile two excluded country rows and two site-only running marks, identify race metadata authority, then decide authenticated Sheets + preview/publish (recommended) vs local JSON export. Never export private notes or overwrite intentional exclusions. See ARCHITECTURE.md for design.
 
 ## Eventually
 
