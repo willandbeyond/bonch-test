@@ -1,18 +1,20 @@
-name: Import Running the Union GPX
+name: Archived GPX importer (manual only)
 on:
-  push:
-    paths:
-      - '.github/workflows/import-union-gpx.yml'
-      - 'union/import_gpx.py'
-      - 'union/classify_remaining.py'
   workflow_dispatch:
+    inputs:
+      confirm_historical_import:
+        description: 'I understand this historical importer can overwrite routes 44–50'
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
-  group: import-union-gpx
+  group: classify-union-roads
   cancel-in-progress: false
 jobs:
   import:
+    if: ${{ inputs.confirm_historical_import == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
