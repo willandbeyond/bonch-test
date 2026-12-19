@@ -2,7 +2,7 @@
 
 2026-12-19
 
-- Sitemap created at /sitemap/ in both TEST and LIVE, identical HTML verified by read-back and browser. Unlisted, noindex/nofollow, no homepage link. Public navigation and unlisted guide, Count the Rice, soundboard and sitemap classified in ARCHITECTURE.md. Count the Rice LIVE-only. Keep all three sitemap representations in sync using AGENTS.md.
+- Canonical sitemap updated at https://bonch.fyi/sitemap/ (“Sitemap (including test)”), with LIVE page links and red parenthesized TEST URLs, explicit LIVE-only entries, nested stone and personal guide easter eggs, and current TEST/LIVE difference notes. TEST `/sitemap/` redirects to LIVE. Both commits read-back verified; updated deployment pending browser verification. Unlisted, noindex/nofollow, no homepage link. Keep LIVE directory and ARCHITECTURE inventory/difference notes synchronized per AGENTS.md; preserve TEST redirect.
 - Architecture consolidated with data/update workflow inventory, runtime dependencies, workflow review and regression/rollback checklist. Six shared source-data blobs match between TEST and LIVE. 50 unique state geometries and all edge flag lengths structurally valid; snapshot v7 has 48 trips with authoritative segment IDs. World Conquest currently read-only.
 - Removed stale TEST-only native-map preview (v3 locked), unreferenced release-metadata.js, and connection test text; read-back absent. Unreferenced images retained. No existing LIVE feature-code edits in this step.
 - All four remaining TEST Actions reviewed; preserve specialized tools pending GPX workflow decision. Narrow importer handles 44–50 only and overlap with remaining classifier trigger poses a possible concurrent write risk; don't run it as general importer. No workflow runs initiated.
