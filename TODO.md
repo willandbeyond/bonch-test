@@ -4,7 +4,7 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 
 ## Next
 
-- [ ] **Finish Apps Script map retirement** — TEST/LIVE websites and simplified Code.gs publisher preview owner-verified; Map.html removed from TEST repository. Owner to delete Map.html in Apps Script and archive/update legacy web deployment, then recheck preview.
+- [ ] **Finish Apps Script map retirement** — TEST/LIVE websites and Sheets desktop preview verified; Map.html removed from TEST and Apps Script. Retain the one active web app (Optimizing, v28) for the required mobile publisher at /exec?page=publish. Verify authenticated mobile preview and bare URL map-moved notice; update the existing deployment only if needed.
 
 - [ ] **Map-based travel editor** — update travel records directly through the website.
 
