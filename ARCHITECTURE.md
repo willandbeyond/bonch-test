@@ -1,6 +1,6 @@
 # bonch.fyi — Architecture
 
-Status: initial read-only inventory, 2026-12-17. This describes committed configuration and code, not independently verified deployments. No cleanup authorized by this document.
+Status: updated 2026-12-19. Current components below; dated checkpoints preserve historical decisions. Committed configuration is not proof of deployment.
 
 ## Repositories and hosting
 - TEST: willandbeyond/bonch-test, public, main, CNAME test.bonch.fyi.
@@ -12,12 +12,12 @@ Status: initial read-only inventory, 2026-12-17. This describes committed config
 - TEST and LIVE are not identical trees; use selective promotion, not blind synchronization. LIVE also contains counttherice pages absent from TEST. Keep project documentation in TEST.
 
 ## Components
-- Amtrak: trains/index.html, snapshot-data.js, train-map-data.json; LIVE trains page references a Google Apps Script deployment and OpenFreeMap, Leaflet and MapLibre. Audit publishing and fallback behavior separately.
+- Amtrak: trains/index.html, snapshot-data.js, train-map-data.json; native maps use OpenFreeMap, Leaflet and MapLibre. Both sites no longer invoke Apps Script at runtime; authenticated Sheets publisher produces snapshots.
 - Travel: travel/index.html and travel/travel-data.json; external geographic boundaries and OpenFreeMap/Leaflet/MapLibre. Audit editor and source data.
 - Running the Union: union/index.html, animation, routes.geojson, Puerto Rico GeoJSON, flags, GPX import/classification scripts, boundary stones and guide.
-- TEST GitHub Actions: flag cache, Delaware classification, remaining route classification, GPX import, security smoke.
-- TEST private notes experiment: wrangler.toml, src/worker.js, db/schema.sql, docs/security-setup.md, import-notes.html. Cloudflare Worker bonch-dev, D1 binding DB to bonch-dev-db, Clerk authentication. Config targets test-domain /api/*; actual routing and database state unverified. The configured custom-domain route may be obsolete because the standalone Cloudflare account has no listed domain. Worker code implements authenticated notes read, write, delete and import. Existing security documentation incorrectly describes read-only behavior relative to current code. Do not remove or expose private data; verify actual deployment and dependencies first.
-- TEST legacy candidates: legacy-dashboard.html, legacy-map.html, map.html, services.html, snapshot.html, trains/native-map.html, versions.html, release-metadata.js, train image assets, connection test text. Names alone do not prove disuse. Release metadata fetches GitHub comparison at runtime. Audit inbound links, redirects, data and dependencies before removal.
+- TEST GitHub Actions: flag cache, Delaware classification, remaining route classification, GPX import; security smoke retired.
+- Retired private notes experiment: Worker, D1 and related TEST files removed. Private notes remain in Sheets; Clerk retained dormant, per owner.
+- Remaining TEST legacy candidates: trains/native-map.html, release-metadata.js, train image assets, connection test text. Names alone do not prove disuse; audit dependencies before removal.
 
 ## Review sequence
 1. Porkbun registrar and DNS inventory reviewed; Pages source, deployment settings and HTTPS enforcement verified; verify nameserver delegation, actual redirects and analytics.
@@ -82,3 +82,8 @@ Do not include secrets or private records in this public repository.
 - Updated TEST reference Code.gs (1b9ea67): removed the default public legacy Map template, getMapData(), and map-only helpers. Default web-app route now links to the LIVE map; authenticated ?page=publish route and Sheets modal remain. No actual Apps Script deployment changed by this commit.
 - Publishing no longer falls back to the legacy map for station names. Empty Stations lookup now blocks publication with a validation error; normal station lookup and snapshot payload unchanged. Synthetic regression checks passed for syntax, snapshot parity, private-field exclusion, empty-station error, and authenticated/unauthenticated web publisher routing. Actual spreadsheet preview still needs owner verification.
 - Next: owner replaces full Code.gs in Apps Script and checks Sheets Publish → Preview changes. Retain Map.html in Apps Script and the TEST reference until this passes. Then remove Map.html, and review active web-app deployment: archive if only the Sheets menu is used; otherwise update deployment to current code so the old public endpoint is no longer reachable. Publish.html and script properties retained. No changes to LIVE repository or snapshot data in this step.
+
+### Verified publisher and reference cleanup (2026-12-19)
+- Owner replaced and saved the simplified Apps Script Code.gs and verified the Sheets publisher preview. GitHub copy remains current. No data publish required for this check.
+- Removed obsolete apps-script/trains/Map.html from TEST (commit 9c97a68); confirmed path no longer exists. Original available in Git history. Code.gs and Publish.html retained. Neither current TEST nor LIVE trains/index.html refers to an Apps Script URL or constructs an iframe; residual unused iframe CSS is harmless.
+- Final owner steps: delete Map.html in Apps Script; if publishing exclusively via Sheets menu, archive old web-app deployment(s) after confirming no other consumers. If separate web publisher URL is needed, update deployment to new version instead. Re-test preview. Old deployment state remains unverified. No LIVE repo or spreadsheet data changes.
