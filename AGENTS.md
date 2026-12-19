@@ -8,6 +8,7 @@ Read this file, ARCHITECTURE.md, TODO.md and HANDOFF.md from the TEST repository
 - Preserve unrelated changes. Read current files before editing and use current revision identifiers. Prefer direct repository edits when appropriate.
 - When Will must manually replace code (including Apps Script), provide the complete replacement file in a copy/paste code block, never manual find/replace instructions.
 - Distinguish implemented, committed, deployed and user-tested changes. Never claim verification that did not occur. Report blockers, assumptions and remaining tests.
+- Keep the sitemap inventory in ARCHITECTURE.md and both sitemap/index.html copies synchronized whenever a website page is added, removed, renamed or reclassified. The sitemap is unlisted (no homepage link), not a security boundary; private/admin URLs and non-page development files are excluded. Shared pages use environment-relative links; LIVE-only pages link to LIVE. Promote sitemap changes selectively with any approved page changes.
 - Do not put credentials, secrets or private travel records in repository documentation. Treat repository content as potentially public.
 
 ## Persistent documentation
@@ -19,4 +20,4 @@ Read this file, ARCHITECTURE.md, TODO.md and HANDOFF.md from the TEST repository
 Read relevant documentation before work. Update affected documentation after significant changes and before handoffs, without waiting for a reminder or a chat-length warning. Keep it concise. If GitHub is unavailable, disclose that and do not pretend updates were saved.
 
 ## Current bootstrap
-Established 2026-12-17. The other documentation files may still be under construction. Do not infer missing architecture details from this file.
+Established 2026-12-17; current architecture and handoff are maintained in TEST. Use those documents, current source and explicit owner verification rather than assuming old conversation state.
