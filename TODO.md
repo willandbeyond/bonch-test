@@ -4,18 +4,19 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **Finish canonical publisher migration** — TEST frontends verified loading shared LIVE trip/travel snapshots; single-target Apps Script references committed and offline mock-tested. Owner to install both complete files in each bound project, update existing Amtrak mobile deployment and create the correct Travel-bound mobile deployment (owner found accidental deployment under Train Map), verify four desktop/mobile previews; then remove unused TEST snapshot-data.js and travel/travel-data.json. First approved real data write and cache/Pages freshness verification remain pending.
-- [ ] **World Conquest publisher** — prior dual-target desktop preview verified; Travel mobile deployment discovery invalidates earlier mobile confirmation; first approved genuine data write using the single-target publisher remains pending.
+- [ ] **First genuine data publications** — on the next real update, validate each single-target publisher's actual LIVE commit, then both frontend data versions/contents after Pages/cache refresh; no artificial trips or country visits.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
 
 ## Eventually
 
 - [ ] **Amtrak network database refresh** — as needed when routes change; document repeatable geometry validation.
-- [ ] **Amtrak final regression scenarios** — test native map error/retry and confirm actual new-data publication at next approved update.
+- [ ] **Amtrak final regression scenarios** — test native map error/retry; actual publication checks are tracked above.
 - [ ] **General-purpose GPX refresh** — decide whether/how to replace narrow importer and consolidate classifier orchestration.
 
 ## Completed
 
+- [x] Shared canonical LIVE snapshots for Amtrak and World Conquest: TEST frontends verified reading LIVE; owner confirmed revised desktop/mobile publisher previews after correcting the deployments; removed the two duplicate TEST data files after matching SHA checks. LIVE data unchanged.
+- [x] Documented Dropbox source retrieval and authorized download fallback in architecture; agent workflow references it before requesting manual uploads.
 - [x] Analytics tag coverage accepted by owner; dashboard detail insufficient to verify individual visits, actual event receipt remains unverified by choice.
 - [x] GPX importer shelved: preserve script/workflow, manual confirmation only and shared classifier concurrency; all 51 planned geometries complete (50 states + Puerto Rico). Six unused TEST train images archived with identical blobs; LIVE images retained.
 - [x] Personal source links added to sitemap and architecture: Trains, Travel, Running and Boundary Stones Google Sheets plus architecture link. GitHub code/data and repo-folder links removed from sitemap; directory browsing remains documented in architecture, sheet permissions unchanged. TEST link status checkmarks/circular arrows reflect current feature/data parity.
