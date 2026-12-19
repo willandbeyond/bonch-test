@@ -4,7 +4,8 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **World Conquest publisher** — TEST reference code and UI built, offline current-source and preview/recovery tests passed. Owner installed both files and verified authenticated desktop no-change and temporary added-record previews. Remove temporary source test entry, deploy owner-only web app, verify mobile no-change preview, then approve first genuine data publish; both remote snapshots still match and are unchanged.
+- [ ] **World Conquest publisher** — owner confirmed desktop/mobile previews work; offline and desktop no-op/add/change tests passed. Both committed snapshots still match; first approved genuine data write remains pending.
+- [ ] **Single published data source decision** — evaluate canonical LIVE repository snapshots for both TEST and LIVE frontends, one publisher destination per dataset, browser CORS/cache verification and explicit opt-in schema-test fixtures; awaiting owner approval before implementation.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
 
 ## Eventually
