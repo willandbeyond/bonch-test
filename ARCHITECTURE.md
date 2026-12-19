@@ -14,7 +14,7 @@ Current consolidated inventory, 2026-12-19. GitHub is authoritative for committe
 
 ## Sitemap (public and unlisted pages)
 
-Website copy: `/sitemap/` in TEST and LIVE. This inventory describes normal navigation, not an access-control policy. Unlisted pages are accessible to anyone with the URL. The sitemap itself is unlisted and requests no search indexing. Do not link it from the landing page. Keep this table and both `sitemap/index.html` copies synchronized whenever an intended website page is added, removed, renamed, or reclassified.
+Canonical directory: https://bonch.fyi/sitemap/ (heading “Sitemap (including test)”). TEST `/sitemap/` redirects to LIVE, with static meta refresh and JavaScript replacement plus a fallback link. This inventory describes navigation, not access control; unlisted pages and easter eggs are accessible to anyone with their URLs. Do not link sitemap from the landing page; retain noindex/nofollow. Keep this table and canonical LIVE sitemap aligned whenever intended pages, visibility, or TEST/LIVE differences change. Page names link to LIVE, followed by red parenthesized TEST URLs where available; LIVE-only pages explicitly say so.
 
 | Page | Path | Visibility | Parent | Environment |
 |---|---|---|---|---|
@@ -22,14 +22,16 @@ Website copy: `/sitemap/` in TEST and LIVE. This inventory describes normal navi
 | Amtrak Completion | `/trains/` | Public | `/` | TEST + LIVE |
 | Running the Union | `/union/` | Public | `/` | TEST + LIVE |
 | Route animation | `/union/animate/` | Public | `/union/` | TEST + LIVE |
-| Routes + Boundary Stones | `/union/stones/` | Public | `/union/` | TEST + LIVE |
+| Routes + Boundary Stones | `/union/stones/` | Easter egg | `/union/` | TEST + LIVE |
 | World Conquest | `/travel/` | Public | `/` | TEST + LIVE |
-| Personal boundary stone guide | `/union/stones/guide/` | Unlisted | `/union/stones/` | TEST + LIVE |
+| Personal boundary stone guide | `/union/stones/guide/` | Easter egg | `/union/stones/` | TEST + LIVE |
 | Count the Rice | `/counttherice/` | Unlisted | — | LIVE only |
 | Soundboard | `/counttherice/soundboard/` | Unlisted | `/counttherice/` | LIVE only |
-| Sitemap | `/sitemap/` | Unlisted | — | TEST + LIVE |
+| Sitemap | `/sitemap/` | Unlisted | — | LIVE directory; TEST redirects |
 
-The personal boundary stone guide is intentionally discreet: the public stones page links it through the inconspicuous word "guide," so it is classified as unlisted rather than featured navigation. Count the Rice and its soundboard are LIVE-only; the TEST sitemap links those entries to LIVE explicitly.
+Both boundary-stone pages are easter eggs: the Union page links to the stone map through a small rock icon, and the stone map links the personal guide through the inconspicuous word "guide". In the sitemap both are labeled as easter eggs and nested under Running the Union. Count the Rice and its soundboard are LIVE-only.
+
+Current differences (2026-12-19 source comparison): shared feature page code differs only in TEST header/branding and World Conquest's additional TEST noindex/nofollow meta tag. LIVE homepage title still says Test and LIVE animation title still includes (TEST); these are existing title issues, not features. All six shared data blobs match. TEST sitemap redirects to LIVE; no separate directory. These observations are source/data comparisons, not a comprehensive interaction test.
 
 TEST-only development inventory (not intended website pages, excluded from the public-facing sitemap): `apps-script/trains/Publish.html` (Apps Script HTML source, not a standalone public publisher). The obsolete `trains/native-map.html` preview was removed. Authenticated Apps Script mobile publisher is a separate service and its administrative URL must not appear on the sitemap. Data files, images, scripts, and documentation are not website pages.
 
@@ -44,7 +46,7 @@ TEST-only development inventory (not intended website pages, excluded from the p
 | Route animation | `union/animate/index.html`, shared `union/routes.geojson` | Reuses route geometry; no separate route database. Verify playback after any geometry changes. |
 | Boundary stone map + personal guide | `union/stones/index.html`, `union/stones/guide/index.html`, shared `union/routes.geojson` plus external pinned stone-coordinate dataset | Map merges route data and boundary-stone coordinates. Personal guide has inline visit/photo/activity metadata; edit only intended entries and preserve discreet navigation. |
 | Count the Rice + soundboard | LIVE-only `counttherice/index.html`, `counttherice/soundboard/index.html`, local texture/audio assets | Maintain LIVE-only pages separately. Do not copy them to TEST or remove without instruction. |
-| Sitemap | `sitemap/index.html` + this sitemap table | Keep both website copies identical and the documentation table aligned. LIVE-only entries use full LIVE URLs; other links stay on the current environment. |
+| Sitemap | LIVE `sitemap/index.html` + this sitemap table; TEST `sitemap/index.html` redirect | Keep canonical LIVE directory and documentation aligned; retain TEST redirect. Link primary names to LIVE, red parenthesized URLs to TEST; note non-branding differences and LIVE-only pages. |
 
 ### Current data parity (2026-12-19 repository audit)
 
@@ -81,10 +83,10 @@ All four are TEST-only, can affect `union/routes.geojson` or assets, and have pu
 ## Development, regression and rollback procedure
 
 1. Read AGENTS, ARCHITECTURE, TODO, HANDOFF from TEST; inspect affected source and current revision. Identify public data vs private sources and do not expose secrets. Compare relevant TEST/LIVE files before changing either.
-2. Make the smallest reversible TEST change. For an intended sitemap page update, alter sitemap table and HTML together, check every intended path, confirm unlisted/admin boundaries, and promote the matching sitemap HTML when LIVE is explicitly authorized. Count the Rice remains LIVE-only; verify shared entries resolve to corresponding environment.
+2. Make the smallest reversible TEST change. For a sitemap update, alter the table and canonical LIVE HTML together when LIVE is explicitly authorized, check every intended path, confirm unlisted/admin boundaries, and preserve the TEST redirect. Count the Rice remains LIVE-only; confirm both links for shared pages and compare data/source differences.
 3. Check affected files for syntax/parse errors and relevant data invariants. For route changes, enforce exactly 50 unique numbered state features, valid geometry, one boolean named-road flag per edge when classified, and no unintended changes to other features. For travel changes, preserve expected schemas and untouched records. For publisher changes, validate preview, privacy exclusions, matching snapshots/version behavior and authorization.
 4. After Pages deploys, check TEST homepage links and affected standalone pages, nested navigation, desktop/mobile layout, map rendering, and representative content. If changing Amtrak publisher, verify desktop and mobile previews; exercise error/retry and actual publishing on a deliberately approved data change. Where automation cannot verify an interaction, explicitly request owner verification. Keep an untested path labeled untested.
-5. Promote only explicitly approved code or routine data changes authorized by the owner. Selectively update LIVE files from current revisions; preserve LIVE-specific analytics, URLs, titles and content. Leave TEST-only docs/scripts/workflows behind. For sitemap promotion, retain both copies and compare exact file content plus this table.
+5. Promote only explicitly approved code or routine data changes authorized by the owner. Selectively update LIVE files from current revisions; preserve LIVE-specific analytics, URLs, titles and content. Leave TEST-only docs/scripts/workflows behind. For sitemap promotion, keep LIVE directory inventory and notes aligned with this table; confirm TEST redirect and all LIVE/TEST destinations.
 6. Verify LIVE commit contents and deployed page behavior, record the result and remaining limitations in HANDOFF/TODO/ARCHITECTURE. If regression occurs, revert the responsible commit/file on TEST first, then LIVE on approval; do not reset branches or overwrite newer unrelated edits. For publisher partial failure, use existing preview recovery rather than creating a new data version.
 7. Roll back code from Git history if needed. Apps Script rollback is a manual replacement of known-good source and, if required, updating the existing mobile deployment to that version; never archive the required mobile bookmark. A data rollback needs deliberate review and a validated publisher plan.
 
