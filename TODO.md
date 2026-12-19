@@ -1,22 +1,27 @@
 # bonch.fyi — To-do list
 
-Living roadmap for the website. Add new ideas here, update statuses as work progresses, and move finished tasks to Completed. Maintain this file in TEST; it is not intended as a live-site feature.
+Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **Map-based travel editor** — update travel records directly through the website.
+- [ ] **Verify remaining infrastructure details** — authoritative DNS delegation and Cloudflare analytics dashboard; HTTP and www redirects verified. Decide analytics coverage for public pages (do not add unlisted tracking by default).
+- [ ] **Decide remaining unused assets and historical GPX import workflow** — unreferenced train images and rice.webp retained; importer covers only routes 44–50 and is not a general refresh mechanism. All four workflows reviewed; no workflow was deleted without a confirmed replacement/disuse.
+- [ ] **Map-based travel editor** — current World Conquest page is read-only; design a safe update flow before implementation.
+- [ ] **Correct LIVE-only page titles** — homepage and Running the Union animation title include Test; fix selectively when approved.
 
 ## Eventually
 
-- [ ] **Technical documentation and architecture cleanup** — in progress; see ARCHITECTURE.md.
-- [ ] **Amtrak network database refresh** — as needed when routes change.
+- [ ] **Amtrak network database refresh** — as needed when routes change; document repeatable geometry validation.
+- [ ] **Amtrak final regression scenarios** — test native map error/retry and confirm actual new-data publication at next approved update.
+- [ ] **General-purpose GPX refresh** — decide whether/how to replace narrow importer and consolidate classifier orchestration.
 
 ## Completed
 
-- [x] Apps Script legacy map retirement — native maps verified in TEST and LIVE; removed iframe fallback, legacy map endpoint and Map.html. Simplified Code.gs saved and verified through desktop and required mobile publisher previews. Existing active deployment v28 retained; bare /exec map-moved notice verified.
-
-- [x] Retire experimental private Amtrak notes backend — Worker and D1 removed, owner confirmed notes preserved in Sheets and waived backup; Clerk dormant by choice; regression checks passed.
-
+- [x] Human-readable unlisted sitemap in ARCHITECTURE.md and TEST/LIVE sitemap/index.html; both pages rendered and verified. Sitemap changes required in future page work per AGENTS.md.
+- [x] Current architecture baseline, source/dependency and GitHub Actions inventory, data parity and structural audit, regression/rollback procedure; consolidated documentation.
+- [x] Removed obsolete TEST native-map preview, release metadata and GitHub connection-test marker (2026-12-19). No LIVE feature-code changes.
+- [x] Apps Script legacy map retirement — native maps verified in TEST and LIVE; removed iframe fallback, legacy map endpoint and Map.html. Simplified Code.gs verified in desktop and mobile publisher previews. Active deployment v28 kept; bare /exec map-moved notice verified.
+- [x] Retired experimental private Amtrak notes backend — Worker and D1 removed, owner confirmed notes preserved in Sheets and waived backup; Clerk dormant by choice; regression checks passed.
 - [x] World Conquest activity-specific shading for travel, running and biking.
 - [x] Canadian provinces and Indian states.
 - [x] UK constituent countries.
@@ -26,13 +31,4 @@ Living roadmap for the website. Add new ideas here, update statuses as work prog
 
 ## Scope
 
-Initialized 2026-12-13 from the recovered chat #3 roadmap supplied by Will. Other historical website ideas may be missing; add them as recovered. Completed statuses reflect that supplied roadmap, not an independent audit.
-
-## 2026-12-17 cleanup checkpoint
-- Removed 12 obsolete TEST files: src/worker.js, wrangler.toml, db/schema.sql, docs/security-setup.md, .github/workflows/security-smoke.yml, import-notes.html, legacy-dashboard.html, services.html, legacy-map.html, map.html, snapshot.html, versions.html. Owner explicitly approved retiring version history. GitHub tree verified; LIVE and Apps Script untouched.
-- Next: browser regression test TEST, then retire external bonch-dev Worker, bonch-dev-db D1 and Clerk application after confirming no other usage. Owner waived D1 backup. Preserve analytics and DNS. Native map iframe fallback remains a separate task.
-
-### External retirement checkpoint (2026-12-17)
-- Owner confirmed Cloudflare Worker bonch-dev and D1 bonch-dev-db deleted. D1 backup explicitly waived because notes are preserved in Sheets.
-- Clerk bonch.fyi development application retained dormant by owner preference; screenshot shows one test user and no apparent production instance. No known active website dependency. Billing and other external usage not independently verified. Do not delete Clerk account/application unless requested.
-- Owner confirmed TEST and LIVE homepages and Amtrak work after retirement. Keep Cloudflare Web Analytics, DNS and GitHub Pages. Native iframe fallback and Apps Script legacy map retirement are complete; required mobile publisher retained.
+Roadmap started from the recovered 2026-12-13 list, expanded based on repository audit and owner requests. Older investigation checkpoints are in Git history. Feature functionality should be independently verified before making assumptions about current implementation.
