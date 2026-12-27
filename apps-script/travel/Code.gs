@@ -3,7 +3,7 @@
 const PATH_ = 'travel/travel-data.json';
 const TARGET_ = {id:'live', name:'Shared published data (LIVE)', repo:'willandbeyond/bonch-fyi'};
 const REGION_COUNTS_ = {states:50,provinces:13,india:36,uk:4};
-const SECTIONS_ = ['countries','states','provinces','india','uk','countryRuns'];
+const SECTIONS_ = ['countries','states','provinces','india','uk','countryRuns','escapeRooms'];
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('🌎 Publish')
     .addItem('Preview changes','showPublishDialog').addToUi();
@@ -28,9 +28,9 @@ function doGet(e) {
 }
 function config_() {
   const p=PropertiesService.getScriptProperties();
-  const cfg={travel:p.getProperty('TRAVEL_SHEET_ID'),running:p.getProperty('RUNNING_SHEET_ID'),token:p.getProperty('GITHUB_TOKEN')};
-  Object.keys(cfg).forEach(k=>{if(!cfg[k])throw new Error('Missing Script Property: '+({travel:'TRAVEL_SHEET_ID',running:'RUNNING_SHEET_ID',token:'GITHUB_TOKEN'})[k]);});
-  if(cfg.travel===cfg.running)throw new Error('Travel and Running spreadsheet IDs must differ.');
+  const cfg={travel:p.getProperty('TRAVEL_SHEET_ID'),running:p.getProperty('RUNNING_SHEET_ID'),escape:p.getProperty('ESCAPE_SHEET_ID'),token:p.getProperty('GITHUB_TOKEN')};
+  Object.keys(cfg).forEach(k=>{if(!cfg[k])throw new Error('Missing Script Property: '+({travel:'TRAVEL_SHEET_ID',running:'RUNNING_SHEET_ID',escape:'ESCAPE_SHEET_ID',token:'GITHUB_TOKEN'})[k]);});
+  if(new Set([cfg.travel,cfg.running,cfg.escape]).size!==3)throw new Error('Source spreadsheet IDs must differ.');
   return cfg;
 }
 function clean_(v){return String(v==null?'':v).trim();}
@@ -47,7 +47,7 @@ function identity_(x){return JSON.stringify([x.name,x.date]);}
 function validateRemote_(d){
   if(!d||typeof d.updated!=='string'||!Array.isArray(d.countries)||!d.countries.length)
     throw new Error('Invalid published travel snapshot.');
-  const allowed=['countries','india','provinces','states','uk','updated'];if(Object.prototype.hasOwnProperty.call(d,'countryRuns'))allowed.push('countryRuns');
+  const allowed=['countries','india','provinces','states','uk','updated'];if(Object.prototype.hasOwnProperty.call(d,'countryRuns'))allowed.push('countryRuns');if(Object.prototype.hasOwnProperty.call(d,'escapeRooms'))allowed.push('escapeRooms');
   if(Object.keys(d).sort().join('|')!==allowed.sort().join('|'))
     throw new Error('Unexpected published snapshot fields.');
   const seen=new Set();
@@ -64,6 +64,7 @@ function validateRemote_(d){
       names.add(x.name.toLowerCase());
     });
   }
+  if(Object.prototype.hasOwnProperty.call(d,'escapeRooms')){if(!Array.isArray(d.escapeRooms))throw new Error('Invalid escape room data.');d.escapeRooms.forEach(x=>{if(Object.keys(x).sort().join('|')!=='country|room|state|venue'||!['country','room','venue'].every(k=>typeof x[k]==='string'&&x[k].trim())||typeof x.state!=='string'||(x.country==='USA'?!x.state.trim():!!x.state))throw new Error('Invalid escape room record.');});}
   Object.keys(REGION_COUNTS_).forEach(k=>{
     if(!Array.isArray(d[k])||d[k].length!==REGION_COUNTS_[k])throw new Error('Unexpected published '+k+' count.');
     const names=new Set();
@@ -94,6 +95,7 @@ function readRemote_(cfg,dest){
 // Build only the explicitly public fields. Never read or publish Notes columns.
 function readSource_(cfg,reference){
   const travel=SpreadsheetApp.openById(cfg.travel), running=SpreadsheetApp.openById(cfg.running);
+  const et=sheet_(SpreadsheetApp.openById(cfg.escape),'Sheet1');
   const ct=sheet_(travel,'Countries'),st=sheet_(travel,'States'),pt=sheet_(travel,'Provinces'),rt=sheet_(running,'Places');
   return candidate_(reference,{
     countries:rows_(ct,1,1,3),
@@ -101,6 +103,7 @@ function readSource_(cfg,reference){
     states:rows_(st,1,1,2), biking:rows_(st,1,4,1),
     provinces:rows_(pt,1,1,2),
     running:rt.getRange(2,1,52,4).getDisplayValues(),
+    escapeMain:rows_(et,1,1,3),escapeLocation:rows_(et,1,7,2),
     countryRunning:rows_(rt,54,1,4) // Country section only; never read mileage or private columns.
   });
 }
@@ -189,7 +192,19 @@ function candidate_(reference,src){
     addCountry(name,races);
   });
   countryRuns.sort((a,b)=>a.name.localeCompare(b.name));
-  const payload={countries:countries,states:states,provinces:regionRows('provinces'),india:regionRows('india'),uk:regionRows('uk'),countryRuns:countryRuns};
+  header_(src.escapeMain[0],['Date','Scenario','Venue'],'Escape rooms');
+  header_(src.escapeLocation[0],['State','Country'],'Escape room locations');
+  const stateCodes=new Map(src.running.slice(1).map(r=>[clean_(r[1]),clean_(r[0])]));
+  const escapeRooms=[];
+  src.escapeMain.slice(1).forEach((r,i)=>{
+    const date=clean_(r[0]);if(!/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(date))return;
+    const room=clean_(r[1]),venue=clean_(r[2]),loc=src.escapeLocation[i+1]||[],code=clean_(loc[0]),raw=clean_(loc[1]);
+    const country=({'korea':'S. Korea','south korea':'S. Korea','south africa':'S. Africa','st. lucia':'Saint Lucia','antigua':'Antigua and Barbuda'})[raw.toLowerCase()]||alias[raw.toLowerCase()]||raw;
+    const state=stateCodes.get(code)||'';
+    if(!room||!venue||!country||(country==='USA'?!state:!!code))throw new Error('Escape room row '+(i+2)+': incomplete or invalid location.');
+    escapeRooms.push({country:country,state:state,room:room,venue:venue});
+  });
+  const payload={countries:countries,states:states,provinces:regionRows('provinces'),india:regionRows('india'),uk:regionRows('uk'),countryRuns:countryRuns,escapeRooms:escapeRooms};
   return {payload:payload,excluded:excluded};
 }
 function payload_(d){
@@ -197,19 +212,19 @@ function payload_(d){
     states:d.states.map(x=>({name:x.name,date:x.date,bike:x.bike,run:x.run,race:x.race,races:x.races})),
     provinces:d.provinces.map(x=>({name:x.name,date:x.date})),
     india:d.india.map(x=>({name:x.name,date:x.date})),uk:d.uk.map(x=>({name:x.name,date:x.date})),
-    countryRuns:(d.countryRuns||[]).map(x=>({name:x.name,run:x.run,race:x.race,races:x.races}))};
+    countryRuns:(d.countryRuns||[]).map(x=>({name:x.name,run:x.run,race:x.race,races:x.races})),escapeRooms:(d.escapeRooms||[]).map(x=>({country:x.country,state:x.state,room:x.room,venue:x.venue}))};
 }
 function equal_(a,b){return JSON.stringify(payload_(a))===JSON.stringify(payload_(b));}
 function diff_(oldData,newData){
   const changes=[];
   SECTIONS_.forEach(k=>{
-    const key=k==='countries'?identity_:x=>x.name;
+    const key=k==='countries'?identity_:k==='escapeRooms'?x=>JSON.stringify([x.country,x.state,x.room,x.venue]):x=>x.name;
     const a=new Map(oldData[k].map(x=>[key(x),x])),b=new Map(newData[k].map(x=>[key(x),x]));
-    a.forEach((v,id)=>{if(!b.has(id))changes.push({section:k,name:v.name,change:'Remove',before:v,after:null});});
+    a.forEach((v,id)=>{if(!b.has(id))changes.push({section:k,name:v.name||v.room,change:'Remove',before:v,after:null});});
     b.forEach((v,id)=>{
       const old=a.get(id);
-      if(!old)changes.push({section:k,name:v.name,change:'Add',before:null,after:v});
-      else if(JSON.stringify(old)!==JSON.stringify(v))changes.push({section:k,name:v.name,change:'Update',before:old,after:v});
+      if(!old)changes.push({section:k,name:v.name||v.room,change:'Add',before:null,after:v});
+      else if(JSON.stringify(old)!==JSON.stringify(v))changes.push({section:k,name:v.name||v.room,change:'Update',before:old,after:v});
     });
     if(a.size===b.size&&oldData[k].map(key).join('\n')!==newData[k].map(key).join('\n')&&Array.from(a.keys()).every(id=>b.has(id)))
       changes.push({section:k,name:'Record order',change:'Reorder',before:null,after:null});
@@ -219,7 +234,7 @@ function diff_(oldData,newData){
 function plan_(remote,source,today){
   const src=source.payload;
   if(equal_(remote.data,src))return {mode:'unchanged',target:remote.data};
-  return {mode:'publish',target:{countries:src.countries,states:src.states,provinces:src.provinces,updated:today,india:src.india,uk:src.uk,countryRuns:src.countryRuns}};
+  return {mode:'publish',target:{countries:src.countries,states:src.states,provinces:src.provinces,updated:today,india:src.india,uk:src.uk,countryRuns:src.countryRuns,escapeRooms:src.escapeRooms}};
 }
 function buildPreview_(){
   const cfg=config_(),remote=readRemote_(cfg,TARGET_);
@@ -236,7 +251,7 @@ function buildPreview_(){
   return {cfg:cfg,remote:remote,plan:plan,confirmation:confirmation,public:{
     mode:plan.mode,updated:plan.target.updated,confirmation:confirmation,targets:targets,
     excludedCount:source.excluded.length,
-    counts:{countries:plan.target.countries.length,countryRuns:(plan.target.countryRuns||[]).length,states:plan.target.states.length,
+    counts:{countries:plan.target.countries.length,countryRuns:(plan.target.countryRuns||[]).length,escapeRooms:(plan.target.escapeRooms||[]).length,states:plan.target.states.length,
       run:plan.target.states.filter(x=>x.run).length,bike:plan.target.states.filter(x=>x.bike).length,race:plan.target.states.filter(x=>x.race).length,
       provinces:plan.target.provinces.length,india:plan.target.india.length,uk:plan.target.uk.length}
   }};
