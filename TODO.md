@@ -4,6 +4,8 @@ Living roadmap maintained in TEST.
 
 ## Next
 
+- [ ] **Shared header** — all seven TEST content pages migrated to `assets/site-header.js`; verify deployed desktop/mobile layout and Contact interaction, then selectively promote on owner approval and refresh canonical sitemap parity indicators.
+
 - [ ] **First genuine data publications** — on the next real update, validate each single-target publisher's actual LIVE commit, then both frontend data versions/contents after Pages/cache refresh; no artificial trips or country visits.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
 

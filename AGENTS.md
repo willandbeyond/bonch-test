@@ -6,6 +6,7 @@ Read this file, ARCHITECTURE.md, TODO.md and HANDOFF.md from the TEST repository
 ## Development workflow
 - Work in TEST first. Promote to LIVE only when Will explicitly requests it. Keep these four documentation files in TEST; exclude them from routine LIVE promotion.
 - When Will provides an existing Dropbox link/path/filename, retrieve it via the connected Dropbox workflow in ARCHITECTURE.md before requesting manual upload; do not expose credentials or private sources.
+- For shared site chrome, use `assets/site-header.js` and `<bonch-header>`; never recreate the header, contact dialog or their CSS per page. Preserve TEST/LIVE branding and the homepage variant.
 - Preserve unrelated changes. Read current files before editing and use current revision identifiers. Prefer direct repository edits when appropriate.
 - When Will must manually replace code (including Apps Script), provide the complete replacement file in a copy/paste code block, never manual find/replace instructions.
 - Distinguish implemented, committed, deployed and user-tested changes. Never claim verification that did not occur. Report blockers, assumptions and remaining tests.

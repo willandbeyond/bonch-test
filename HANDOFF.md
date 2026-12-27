@@ -1,5 +1,9 @@
 # bonch.fyi — Current handoff
 
+2026-12-27
+
+- Centralized header/contact UI on all seven TEST content pages into `assets/site-header.js`, one Shadow DOM component with consistent font, box sizing, spacing, responsive layout and automatic TEST/LIVE hostname branding. Retained fixed homepage placement, existing project titles, home/Contact/LIVE navigation and mailto form. Removed page-local header/contact markup, CSS and event handlers. Other page scripts exactly unchanged; source checks confirmed one analytics beacon and noindex/nofollow per page. JS syntax checked; deployed checks pending. No LIVE edit or promotion authorized; seven current sitemap green checks reflect prior baseline and require reconciliation at authorized LIVE maintenance. LIVE-only pages and TEST sitemap redirect unchanged. Next: inspect deployed TEST header on desktop/mobile and verify Contact opens/closes, then selectively promote only on owner approval.
+
 2026-12-19
 
 - Canonical LIVE sitemap at https://bonch.fyi/sitemap/ now links only approved personal spreadsheets (Trains, Running, Travel, Boundary Stones checklist and Guide & Sources tabs) and architecture under Sitemap; code/data links and repo-folder footer removed, repo browsing links remain in ARCHITECTURE. Green check next to Test on all seven matched content pages (baseline branding/indexing excluded); circular arrow on sitemap TEST redirect. Committed-source parity verified: 64 of 73 shared blobs identical; other differences limited to CNAME and eight HTMLs. Static status must be updated on environment differences. Source readback and current LIVE desktop rendering verified; status hover text present in browser accessibility view. Retain noindex, analytics footer and TEST redirect.

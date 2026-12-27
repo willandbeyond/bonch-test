@@ -1,6 +1,6 @@
 # bonch.fyi — Architecture
 
-Current consolidated inventory, 2026-12-19. GitHub is authoritative for committed code and data; deployed behavior is separately verified. Older investigation checkpoints are preserved in Git history.
+Current consolidated inventory, 2026-12-27. GitHub is authoritative for committed code and data; deployed behavior is separately verified. Older investigation checkpoints are preserved in Git history.
 
 ## Hosting, DNS and environments
 
@@ -32,6 +32,8 @@ Canonical directory: https://bonch.fyi/sitemap/ (heading “Sitemap”). TEST `/
 Both boundary-stone pages are easter eggs: the Union page links to the stone map through a small rock icon, and the stone map links the personal guide through the inconspicuous word "guide". In the sitemap both are labeled as easter eggs and nested under Running the Union. Count the Rice and its soundboard are LIVE-only.
 
 Current differences (2026-12-19 source comparison): compared all 73 shared repository blobs; 64 match exactly, and the nine different blobs are CNAME, seven content HTML pages and sitemap HTML. At that baseline the seven content pages differed only in intended TEST color/header/title branding and indexing directives. TEST Amtrak and World Conquest subsequently changed their snapshot URLs to read the same LIVE published datasets, verified in deployed browsers; there is no meaningful feature/data difference, so the green checks remain appropriate. The separately maintained network geometry and all shared data/assets matched at the baseline. TEST sitemap redirects to LIVE; use a circular arrow with that exact explanatory hover text. LIVE-only Count the Rice and soundboard have no Test link/indicator. This is a committed-source audit, not a comprehensive interaction test.
+
+Current pending TEST change (2026-12-27): all seven shared content pages use the centralized header/contact component described below; LIVE still uses page-local headers. This is a meaningful presentation/implementation difference pending owner review and explicit promotion. The canonical LIVE sitemap's seven existing green checks describe the prior baseline and need updating with authorized LIVE maintenance; do not promote LIVE implicitly. The sitemap redirect and LIVE-only pages are unchanged.
 
 TEST-only development inventory (not intended website pages, excluded from the public-facing sitemap): `apps-script/trains/Publish.html` and `apps-script/travel/Publish.html` (Apps Script HTML source, not standalone public publishers), plus the archived images. The obsolete `trains/native-map.html` preview was removed. Authenticated Apps Script mobile publisher is a separate service and its administrative URL must not appear on the sitemap. Data files, images, scripts, and documentation are not website pages.
 
@@ -88,6 +90,12 @@ Before canonical migration cleanup, all six corresponding data blobs matched acr
 - Preserve the original Train Map mobile deployment (formerly Optimizing v28, updated in place per owner report; new version number not recorded) and existing authenticated mobile bookmark ending in `/exec?page=publish` because mobile Sheets lacks the desktop custom menu. Update the same deployment when necessary so the bookmark remains valid; preserve authorization settings. Full admin URL intentionally omitted from public docs.
 - Both native maps now render locally from static data with explicit error/retry behavior, no Apps Script iframe or legacy endpoint. Bare active web-app URL displays map-moved notice. Owner verified desktop preview, mobile preview, old URL notice and normal native maps; actual new data publication after cleanup and native map error path not exercised.
 - Retired Worker bonch-dev and D1 bonch-dev-db; owner confirmed all 44 D1 notes were already in Sheets and waived backup. Clerk application remains dormant by owner choice; do not delete it without request. Keep Cloudflare Web Analytics and DNS.
+
+## Shared site header (TEST, 2026-12-27)
+
+- `assets/site-header.js` is the single source for header markup, styling, contact dialog and its behavior. Load it once from `/assets/site-header.js` in the head of each intended shared content page; use `<bonch-header page-title="PROJECT NAME"><a href="/">bonch.fyi</a></bonch-header>` or `<bonch-header home>…</bonch-header>` for the landing page. The light-DOM link is a minimal fallback if JavaScript cannot load. The component uses Shadow DOM to isolate its typography, box sizing, alignment, responsive height, controls and contact form from page CSS. Do not duplicate header/contact styles or markup in new pages.
+- Canonical hostname `test.bonch.fyi` selects the red TEST banner and existing LIVE link; other hostnames select the teal LIVE style. The home link remains absent on the landing page; the home header remains fixed. The header uses a 45px desktop minimum height and 56px narrow-screen minimum to accommodate the longer TEST text; all pages share the same sizing rules. No dependency on third-party UI frameworks and no build step added.
+- All seven TEST content pages migrated; no change to page content, map/data scripts, robots directives, analytics beacons, sitemap redirect or canonical snapshots. The LIVE-only Count the Rice pages and LIVE sitemap are not part of the shared-header migration. On approval, selectively promote the shared script and seven page changes while preserving LIVE-specific titles, robots, URLs and data paths. Recheck header/contact behavior and sitemap indicators. Source checks passed; deployed visual/mobile and contact interaction checks pending.
 
 ## Runtime dependencies
 
