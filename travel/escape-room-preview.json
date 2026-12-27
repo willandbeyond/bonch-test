@@ -1,0 +1,538 @@
+{
+  "escapeRooms": [
+    {
+      "country": "USA",
+      "state": "Indiana",
+      "room": "Technoscape",
+      "venue": "GenCon (Champaign-Urbana)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "The Cabin",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "The Family Jewel",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "Indiana",
+      "room": "Sword of Zaldor",
+      "venue": "GenCon (Champaign-Urbana)"
+    },
+    {
+      "country": "USA",
+      "state": "Indiana",
+      "room": "Castle Dracula",
+      "venue": "GenCon (Champaign-Urbana)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Duel at Dusk",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Hollywood Premeire",
+      "venue": "Mystery Room (Albany)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Tomb",
+      "venue": "5 Wits (Albany)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Lost in the Tomb",
+      "venue": "Escape Santa Fe"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "1980's Murder",
+      "venue": "Pagosa Escape Zone"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Nefertari's Tomb",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "S. Korea",
+      "state": "",
+      "room": "Chairman's Office",
+      "venue": "Seoul Escape Room"
+    },
+    {
+      "country": "S. Korea",
+      "state": "",
+      "room": "Escape from CIA Headquarters",
+      "venue": "Seoul Escape Room"
+    },
+    {
+      "country": "S. Korea",
+      "state": "",
+      "room": "European Spy",
+      "venue": "Seoul Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Bombshell",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "Nevada",
+      "room": "Curse of Mapuche",
+      "venue": "Xterious Escape (Vegas)"
+    },
+    {
+      "country": "USA",
+      "state": "Nevada",
+      "room": "Shanghai'ed",
+      "venue": "Escapeology (Vegas)"
+    },
+    {
+      "country": "USA",
+      "state": "Nevada",
+      "room": "Down the Rabbit Hole",
+      "venue": "Escape Reality (Vegas)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Specimen",
+      "venue": "Puzzah Santa Fe"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Doomsday",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Blackwell Manor",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "Florida",
+      "room": "Miami Nightmare",
+      "venue": "Miami Escape Hunt"
+    },
+    {
+      "country": "USA",
+      "state": "Florida",
+      "room": "Bank Robbery",
+      "venue": "Fox in a Box Miami"
+    },
+    {
+      "country": "USA",
+      "state": "Florida",
+      "room": "Lab: Outbreak",
+      "venue": "Boxroom Miami"
+    },
+    {
+      "country": "USA",
+      "state": "Florida",
+      "room": "Vikings: Valhalla, the age of axe",
+      "venue": "Boxroom Miami"
+    },
+    {
+      "country": "USA",
+      "state": "Florida",
+      "room": "Cryptic Cay",
+      "venue": "Nexus Miami"
+    },
+    {
+      "country": "USA",
+      "state": "Florida",
+      "room": "CIA Taskforce: The Gamer",
+      "venue": "Lockbox Escape Room Miami"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Da Vinci's Secret",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Camp Crystal Lake",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Area 53",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Christmas Chaos",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Jumanji",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Super Secret",
+      "venue": "NM Escape Room"
+    },
+    {
+      "country": "UK",
+      "state": "",
+      "room": "The Impossible Murder Mystery",
+      "venue": "Komnata (London)"
+    },
+    {
+      "country": "UK",
+      "state": "",
+      "room": "Million Pound Heist",
+      "venue": "Enigma Quest (London)"
+    },
+    {
+      "country": "UK",
+      "state": "",
+      "room": "Submarine: Mission Wavebreak",
+      "venue": "Enigma Quest (London)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Rattlesnake Bend",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "The Submarine",
+      "venue": "Escape the Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "South Pacific",
+      "venue": "The Escapist (Denver)"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "Murder Mansion",
+      "venue": "Escapology (Denver)"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "Outbreak",
+      "venue": "EscapeWorks Denver"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "Casino Heist",
+      "venue": "EscapeWorks Denver"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "The Nightingale",
+      "venue": "Golden Puzzle Room"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Jurassic Quest",
+      "venue": "Escape the Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "Nevada",
+      "room": "Rugrats: Search for the Losted Toys",
+      "venue": "The Escape Game (Vegas)"
+    },
+    {
+      "country": "USA",
+      "state": "Nevada",
+      "room": "Gold Rush",
+      "venue": "The Escape Game (Vegas)"
+    },
+    {
+      "country": "USA",
+      "state": "Washington",
+      "room": "Prison Break",
+      "venue": "Fox in a Box Seattle"
+    },
+    {
+      "country": "USA",
+      "state": "Alaska",
+      "room": "It's Mine (Version 1)",
+      "venue": "Avalanche Escape Room (AK)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Western Bank Heist",
+      "venue": "Escape the Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "The Dig",
+      "venue": "Escape the Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "The Theater",
+      "venue": "Escape the Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Trapped in the 80s",
+      "venue": "Albuquerque Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Curse of the Mayan Temple",
+      "venue": "Bust Out Escape Room (ABQ)"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "Area 51! Storm the Bunker",
+      "venue": "Colorado Escape (Denver)"
+    },
+    {
+      "country": "USA",
+      "state": "Colorado",
+      "room": "Markov's Endgame",
+      "venue": "Escape the Place (CO Springs)"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Zombies!!!",
+      "venue": "Albuquerque Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Becoming Houdini",
+      "venue": "Albuquerque Escape Room"
+    },
+    {
+      "country": "USA",
+      "state": "New Mexico",
+      "room": "Captain Morgan",
+      "venue": "Escape in Time (ABQ)"
+    },
+    {
+      "country": "S. Africa",
+      "state": "",
+      "room": "Shipwrecked",
+      "venue": "HintHunt (Cape Town)"
+    },
+    {
+      "country": "India",
+      "state": "",
+      "room": "Pirate Escape",
+      "venue": "Lockdown (Lucknow, India)"
+    },
+    {
+      "country": "India",
+      "state": "",
+      "room": "Hangover - Last Fling Before the Ring",
+      "venue": "Mystery Rooms (New Delhi)"
+    },
+    {
+      "country": "USA",
+      "state": "District of Columbia",
+      "room": "Night at the Museum",
+      "venue": "Escape Artist (DC)"
+    },
+    {
+      "country": "Egypt",
+      "state": "",
+      "room": "(something horror? the ring?)",
+      "venue": "Sherlocked Egypt"
+    },
+    {
+      "country": "USA",
+      "state": "District of Columbia",
+      "room": "The Alchemist",
+      "venue": "Insomnia Escape Room (DC)"
+    },
+    {
+      "country": "USA",
+      "state": "District of Columbia",
+      "room": "House of Pawns Chapter 4",
+      "venue": "Escape Artist (DC)"
+    },
+    {
+      "country": "USA",
+      "state": "District of Columbia",
+      "room": "The Depths",
+      "venue": "The Escape Game (DC)"
+    },
+    {
+      "country": "Sweden",
+      "state": "",
+      "room": "Nobel's Dynamitfabrik 1895",
+      "venue": "Historical Escapes Stockholm"
+    },
+    {
+      "country": "Norway",
+      "state": "",
+      "room": "Tutankhamun's Burial Chamber",
+      "venue": "Perfect Escape Oslo"
+    },
+    {
+      "country": "Norway",
+      "state": "",
+      "room": "Senk Blücher – 9 April 1940",
+      "venue": "Perfect Escape Oslo"
+    },
+    {
+      "country": "Norway",
+      "state": "",
+      "room": "Escape from Akershus Fortress",
+      "venue": "Escape Hunt Trondheim"
+    },
+    {
+      "country": "Norway",
+      "state": "",
+      "room": "Stranded in Space",
+      "venue": "Bodo Action Hall"
+    },
+    {
+      "country": "Finland",
+      "state": "",
+      "room": "The Holy Grail",
+      "venue": "Labyrinth Games Room Escape Helsinki"
+    },
+    {
+      "country": "USA",
+      "state": "Oregon",
+      "room": "Hotel: NO VACANCY",
+      "venue": "Mental Trap Escape Rooms (Glowing Greens PDX)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Guardian of Gotham",
+      "venue": "PanIQ Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Houdini's Workshop",
+      "venue": "PanIQ Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Sugar Rush",
+      "venue": "Exit Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Elevator to Hell",
+      "venue": "BrainXcape (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Nuclear Annihilation",
+      "venue": "Escape Room Madness (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Pirates Of The Bermuda Triangle",
+      "venue": "PanIQ Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "Pennsylvania",
+      "room": "2084",
+      "venue": "Olde City Escape Room (Philly)"
+    },
+    {
+      "country": "USA",
+      "state": "Pennsylvania",
+      "room": "Jack the Ripper",
+      "venue": "MindEscape (Philly)"
+    },
+    {
+      "country": "USA",
+      "state": "Pennsylvania",
+      "room": "Thai Prison Escape",
+      "venue": "MindEscape (Philly)"
+    },
+    {
+      "country": "USA",
+      "state": "Indiana",
+      "room": "CIA Interdiction",
+      "venue": "The Escape Room USA (Indianapolis)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "High Speed NYC",
+      "venue": "Exit Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "Mob Heist",
+      "venue": "Exit Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "New York",
+      "room": "The Witch's Curse",
+      "venue": "Exit Escape Room (NYC)"
+    },
+    {
+      "country": "USA",
+      "state": "District of Columbia",
+      "room": "The Mafia",
+      "venue": "Insomnia Escape Room (DC)"
+    },
+    {
+      "country": "USA",
+      "state": "Pennsylvania",
+      "room": "Game of Stones",
+      "venue": "Center City Escape (Philly)"
+    },
+    {
+      "country": "Barbados",
+      "state": "",
+      "room": "Quantum Ranger Training Academy",
+      "venue": "Real Escape Barbados"
+    }
+  ]
+}
