@@ -4,7 +4,6 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **Shared header** — all seven TEST content pages migrated to `assets/site-header.js`; initial desktop fonts/height and homepage Contact open/close verified; owner requested a shorter mobile banner, now `TEST` with 34px minimum across widths; deployed compact height and scrollbar alignment verified across all seven pages on desktop; check mobile layout, then selectively promote on owner approval and refresh canonical sitemap parity indicators.
 
 - [ ] **First genuine data publications** — on the next real update, validate each single-target publisher's actual LIVE commit, then both frontend data versions/contents after Pages/cache refresh; no artificial trips or country visits.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
@@ -16,6 +15,8 @@ Living roadmap maintained in TEST.
 - [ ] **General-purpose GPX refresh** — decide whether/how to replace narrow importer and consolidate classifier orchestration.
 
 ## Completed
+
+- [x] **Shared header** — compact 34px header/contact component deployed to TEST and LIVE after owner approval; verified all seven desktop headers, alignment, branding, and Contact open/close on representative pages. Source parity and existing sitemap indicators verified; independent mobile-width and mailto dispatch tests not exercised.
 
 - [x] Shared canonical LIVE snapshots for Amtrak and World Conquest: TEST frontends verified reading LIVE; owner confirmed revised desktop/mobile publisher previews after correcting the deployments; removed the two duplicate TEST data files after matching SHA checks. LIVE data unchanged.
 - [x] Documented Dropbox source retrieval and authorized download fallback in architecture; agent workflow references it before requesting manual uploads.
