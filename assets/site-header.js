@@ -13,7 +13,7 @@
       :host([home]) { position: fixed; inset: 0 0 auto; z-index: 10; }
       *, *::before, *::after { box-sizing: border-box; }
       header { display: grid; grid-template-columns: 90px minmax(0,1fr) 90px; align-items: center;
-        min-height: 45px; padding: 7px 12px; margin: 0; background: #eaf5f4; color: #126e73;
+        min-height: 34px; padding: 3px 12px; margin: 0; background: #eaf5f4; color: #126e73;
         border-bottom: 1px solid #dce5e8; font: 800 clamp(10px,2.2vw,14px)/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align: center; }
       header.test { background: #fff0f0; color: #b42318; border-color: #f0caca; }
       .contact-home, .contact-open { color: #52636b; font: 500 12px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; white-space: nowrap; }
@@ -25,7 +25,7 @@
       .contact-home[hidden] + .contact-title { grid-column: 2; }
       .contact-open { grid-column: 3; }
       @media (max-width: 760px) {
-        header { grid-template-columns: 70px minmax(0,1fr) 70px; min-height: 56px; padding: 6px 7px; }
+        header { grid-template-columns: 70px minmax(0,1fr) 70px; min-height: 34px; padding: 3px 7px; }
         .contact-home, .contact-open { font-size: 11px; }
       }
       dialog { border: 1px solid #dce5e8; border-radius: 16px; padding: 24px;
@@ -64,7 +64,7 @@
       root.querySelector('.contact-home').hidden = home;
       root.querySelector('header').classList.toggle('test', test);
       const titleNode = root.querySelector('.contact-title');
-      titleNode.textContent = test ? (title ? title + ' - ' : '') + 'TEST ENVIRONMENT' : title;
+      titleNode.textContent = test ? (title ? title + ' - ' : '') + 'TEST' : title;
       if (test) {
         const live = document.createElement('a');
         live.className = 'contact-live';
