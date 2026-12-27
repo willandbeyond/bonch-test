@@ -3,7 +3,7 @@
 const PATH_ = 'travel/travel-data.json';
 const TARGET_ = {id:'live', name:'Shared published data (LIVE)', repo:'willandbeyond/bonch-fyi'};
 const REGION_COUNTS_ = {states:50,provinces:13,india:36,uk:4};
-const SECTIONS_ = ['countries','states','provinces','india','uk'];
+const SECTIONS_ = ['countries','states','provinces','india','uk','countryRuns'];
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('🌎 Publish')
     .addItem('Preview changes','showPublishDialog').addToUi();
@@ -47,7 +47,8 @@ function identity_(x){return JSON.stringify([x.name,x.date]);}
 function validateRemote_(d){
   if(!d||typeof d.updated!=='string'||!Array.isArray(d.countries)||!d.countries.length)
     throw new Error('Invalid published travel snapshot.');
-  if(Object.keys(d).sort().join('|')!==['countries','india','provinces','states','uk','updated'].sort().join('|'))
+  const allowed=['countries','india','provinces','states','uk','updated'];if(Object.prototype.hasOwnProperty.call(d,'countryRuns'))allowed.push('countryRuns');
+  if(Object.keys(d).sort().join('|')!==allowed.sort().join('|'))
     throw new Error('Unexpected published snapshot fields.');
   const seen=new Set();
   d.countries.forEach(x=>{
@@ -56,6 +57,13 @@ function validateRemote_(d){
       throw new Error('Invalid or duplicate published country visit.');
     seen.add(identity_(x));
   });
+  if(Object.prototype.hasOwnProperty.call(d,'countryRuns')){
+    if(!Array.isArray(d.countryRuns))throw new Error('Invalid country running data.');
+    const names=new Set();d.countryRuns.forEach(x=>{
+      if(Object.keys(x).sort().join('|')!=='name|race|races|run'||typeof x.name!=='string'||!x.name.trim()||names.has(x.name.toLowerCase())||x.run!==true||typeof x.race!=='boolean'||typeof x.races!=='string'||x.race!==Boolean(x.races.trim()))throw new Error('Invalid or duplicate country running record.');
+      names.add(x.name.toLowerCase());
+    });
+  }
   Object.keys(REGION_COUNTS_).forEach(k=>{
     if(!Array.isArray(d[k])||d[k].length!==REGION_COUNTS_[k])throw new Error('Unexpected published '+k+' count.');
     const names=new Set();
@@ -92,7 +100,8 @@ function readSource_(cfg,reference){
     countryStatus:rows_(ct,1,5,1), // E is a participation/cancellation marker, not exported.
     states:rows_(st,1,1,2), biking:rows_(st,1,4,1),
     provinces:rows_(pt,1,1,2),
-    running:rt.getRange(2,1,52,4).getDisplayValues()
+    running:rt.getRange(2,1,52,4).getDisplayValues(),
+    countryRunning:rows_(rt,54,1,4) // Country section only; never read mileage or private columns.
   });
 }
 function candidate_(reference,src){
@@ -153,14 +162,42 @@ function candidate_(reference,src){
       return {name:x.name,date:sections[k].get(x.name)};
     });
   }
-  const payload={countries:countries,states:states,provinces:regionRows('provinces'),india:regionRows('india'),uk:regionRows('uk')};
+  // Running / Places lists foreign countries below the US state table.
+  // Country-level US running/races are the union of the state/DC rows.
+  const countryRuns=[], countryNames=new Set();
+  const alias={'united states':'USA','united states of america':'USA','united kingdom':'UK','south korea':'S. Korea','south africa':'S. Africa','united arab emirates':'UAE'};
+  function addCountry(name,races){
+    name=alias[name.toLowerCase()]||name;
+    const key=name.toLowerCase();
+    if(countryNames.has(key))throw new Error('Duplicate Running country: '+name);
+    countryNames.add(key);
+    countryRuns.push({name:name,run:true,race:!!races,races:races});
+  }
+  const usRows=src.running.slice(1).filter(r=>clean_(r[2]));
+  if(usRows.length){
+    const races=[...new Set(usRows.flatMap(r=>clean_(r[3]).split(',').map(x=>x.trim()).filter(Boolean)))].join(', ');
+    addCountry('USA',races);
+  }
+  const countryHeaders=src.countryRunning.map((r,i)=>clean_(r[0])==='Country'?i:-1).filter(i=>i>=0);
+  if(countryHeaders.length!==1)throw new Error('Running / Places: expected one Country section.');
+  header_(src.countryRunning[countryHeaders[0]],['Country','','First run','Races'],'Running / Places Country');
+  src.countryRunning.slice(countryHeaders[0]+1).forEach(r=>{
+    const name=clean_(r[0]),first=clean_(r[2]),races=clean_(r[3]);
+    if(!name&&!first&&!races)return;
+    if(!name||(!first&&races))throw new Error('Invalid country running row: '+name);
+    if(!first)return;
+    addCountry(name,races);
+  });
+  countryRuns.sort((a,b)=>a.name.localeCompare(b.name));
+  const payload={countries:countries,states:states,provinces:regionRows('provinces'),india:regionRows('india'),uk:regionRows('uk'),countryRuns:countryRuns};
   return {payload:payload,excluded:excluded};
 }
 function payload_(d){
   return {countries:d.countries.map(x=>({name:x.name,date:x.date,first:x.first})),
     states:d.states.map(x=>({name:x.name,date:x.date,bike:x.bike,run:x.run,race:x.race,races:x.races})),
     provinces:d.provinces.map(x=>({name:x.name,date:x.date})),
-    india:d.india.map(x=>({name:x.name,date:x.date})),uk:d.uk.map(x=>({name:x.name,date:x.date}))};
+    india:d.india.map(x=>({name:x.name,date:x.date})),uk:d.uk.map(x=>({name:x.name,date:x.date})),
+    countryRuns:(d.countryRuns||[]).map(x=>({name:x.name,run:x.run,race:x.race,races:x.races}))};
 }
 function equal_(a,b){return JSON.stringify(payload_(a))===JSON.stringify(payload_(b));}
 function diff_(oldData,newData){
@@ -182,7 +219,7 @@ function diff_(oldData,newData){
 function plan_(remote,source,today){
   const src=source.payload;
   if(equal_(remote.data,src))return {mode:'unchanged',target:remote.data};
-  return {mode:'publish',target:{countries:src.countries,states:src.states,provinces:src.provinces,updated:today,india:src.india,uk:src.uk}};
+  return {mode:'publish',target:{countries:src.countries,states:src.states,provinces:src.provinces,updated:today,india:src.india,uk:src.uk,countryRuns:src.countryRuns}};
 }
 function buildPreview_(){
   const cfg=config_(),remote=readRemote_(cfg,TARGET_);
@@ -199,7 +236,7 @@ function buildPreview_(){
   return {cfg:cfg,remote:remote,plan:plan,confirmation:confirmation,public:{
     mode:plan.mode,updated:plan.target.updated,confirmation:confirmation,targets:targets,
     excludedCount:source.excluded.length,
-    counts:{countries:plan.target.countries.length,states:plan.target.states.length,
+    counts:{countries:plan.target.countries.length,countryRuns:(plan.target.countryRuns||[]).length,states:plan.target.states.length,
       run:plan.target.states.filter(x=>x.run).length,bike:plan.target.states.filter(x=>x.bike).length,race:plan.target.states.filter(x=>x.race).length,
       provinces:plan.target.provinces.length,india:plan.target.india.length,uk:plan.target.uk.length}
   }};

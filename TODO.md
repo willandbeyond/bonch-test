@@ -4,6 +4,8 @@ Living roadmap maintained in TEST.
 
 ## Next
 
+- [ ] **World Conquest country running** — TEST visit/run table, filter/map shading and TEST-only eight-country preview; updated publisher reference offline-validated. Verify deployed TEST UI; on owner approval install full revised Travel Code.gs, preview and publish canonical `countryRuns`, then promote frontend and remove preview fallback asset. Reconcile LIVE sitemap parity.
+
 
 - [ ] **First genuine data publications** — on the next real update, validate each single-target publisher's actual LIVE commit, then both frontend data versions/contents after Pages/cache refresh; no artificial trips or country visits.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
