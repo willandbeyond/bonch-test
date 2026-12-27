@@ -1,6 +1,11 @@
 /* Shared site chrome. Use <bonch-header page-title="…"> on project pages,
    or <bonch-header home> on the landing page. Keep page CSS out of this component. */
 (() => {
+  // Prevent the chrome from shifting horizontally between short and scrolling pages.
+  // On platforms with overlay scrollbars this has no layout effect.
+  const pageChromeStyle = document.createElement('style');
+  pageChromeStyle.textContent = ':root { scrollbar-gutter: stable; }';
+  document.head.append(pageChromeStyle);
   const template = document.createElement('template');
   template.innerHTML = `
     <style>
