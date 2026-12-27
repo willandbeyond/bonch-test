@@ -4,7 +4,7 @@ Living roadmap maintained in TEST.
 
 ## Next
 
-- [ ] **Shared header** — all seven TEST content pages migrated to `assets/site-header.js`; initial desktop fonts/height and homepage Contact open/close verified; owner requested a shorter mobile banner, now `TEST` with 34px minimum across widths; check deployed compact height, stable scrollbar alignment and mobile layout, then selectively promote on owner approval and refresh canonical sitemap parity indicators.
+- [ ] **Shared header** — all seven TEST content pages migrated to `assets/site-header.js`; initial desktop fonts/height and homepage Contact open/close verified; owner requested a shorter mobile banner, now `TEST` with 34px minimum across widths; deployed compact height and scrollbar alignment verified across all seven pages on desktop; check mobile layout, then selectively promote on owner approval and refresh canonical sitemap parity indicators.
 
 - [ ] **First genuine data publications** — on the next real update, validate each single-target publisher's actual LIVE commit, then both frontend data versions/contents after Pages/cache refresh; no artificial trips or country visits.
 - [ ] **Map-based travel editor** — after publisher verification, design authenticated map/list selection, field edits and preview; protect private notes and use two-source ownership rules.
