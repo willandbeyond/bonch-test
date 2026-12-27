@@ -4,6 +4,8 @@ Living roadmap maintained in TEST.
 
 ## Next
 
+- [ ] **Escape-room map / date-gated country visits** — nine source cells filled; TEST 89-room projection, global/US count column, room/venue popup, DC escape-only row, date gate committed. Check deployment/desktop/mobile map interactions; owner approval for escape/running promotion. Install revised full publisher with ESCAPE_SHEET_ID and publish canonical activity sections; remove TEST fixtures afterward. Verify LIVE date gate and requested country publication before marking complete.
+
 - [ ] **World Conquest country running** — TEST visit/run table, filter/map shading and TEST-only eight-country preview; updated publisher reference offline-validated. Deployed desktop TEST filters/map/search and 50-state regression verified; check mobile and USA map drill-down; on owner approval install full revised Travel Code.gs, preview and publish canonical `countryRuns`, then promote frontend and remove preview fallback asset. Reconcile LIVE sitemap parity.
 
 
